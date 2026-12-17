@@ -1,0 +1,26 @@
+# Gradle / Android
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# Arduino / C++
+*.elf
+*.bin
+*.hex
+*.o
+*.d
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
