@@ -18,8 +18,17 @@ bw16/
 │   └── web_pages.h          # Captive Portal (3 套样式) 与内置 WebUI 页面
 ├── web_tester/
 │   └── index.html           # 网页端控制台（简单模式 / 专业模式，无需后端）
-└── android_app/             # Android 原生扫描客户端源码（基础扫描功能）
+└── android_app/             # Android 原生控制台客户端（全功能同步 + .pcap 导出）
 ```
+
+---
+
+## 预编译下载 (Releases)
+
+可直接前往 [Releases](https://github.com/DawnNightShao/bw16/releases) 下载 `v1.0.0` 预编译产物：
+- **`bw16_scanner_km0_km4_image2.bin`**：BW16 (RTL8720DN) 最新编译固件镜像
+- **`BW16-Scanner-v1.0.0.apk`**：Android 客户端安装包（支持 BLE / USB OTG 串口、目标点选、逻辑锁与 `.pcap` 导出）
+- **`web_tester.html`**：独立网页端控制台（Chrome / Edge 直接打开即可使用）
 
 ---
 
@@ -55,6 +64,18 @@ bw16/
 - **简单模式（傻瓜向导）**：3 步引导流程（连接设备 → 扫描点选目标 → 场景化一键卡片），每张卡片自带独立「停止」按钮与运行状态指示。
 - **专业模式（完整控制台）**：包含 5 个专业标签页、完整参数控制、自定义指令输入与原始终端日志。
 - **安全与逻辑锁**：未连接设备、未选择目标 AP、未捕获握手帧或任务未运行时，对应按钮自动锁定防误触。
+
+---
+
+## Android 客户端 ([android_app](android_app))
+
+- 支持 **BLE (`BW16-WiFi-Scan`)** 与 **USB OTG 串口** 双通道控制。
+- 同步集成快速/深度扫描、点击卡片勾选目标、全局状态栏、四层逻辑锁、全套无线测试按钮、自定义指令输入以及 `.pcap` 握手包导出（保存到应用下载目录）。
+- 命令行编译（需 JDK 17、Android SDK 与 Gradle 8.7）：
+  ```powershell
+  cd .\android_app
+  gradle assembleDebug
+  ```
 
 ---
 
