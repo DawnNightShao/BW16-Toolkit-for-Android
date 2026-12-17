@@ -6,14 +6,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 
-class WifiApAdapter : RecyclerView.Adapter<WifiApAdapter.ViewHolder>() {
+class WifiApAdapter(
+    private val onItemClick: (WifiApItem) -> Unit
+) : RecyclerView.Adapter<WifiApAdapter.ViewHolder>() {
 
     private val items = mutableListOf<WifiApItem>()
+    private var selectedIndices: Set<Int> = emptySet()
 
-    fun submitList(newItems: List<WifiApItem>) {
+    fun submitList(newItems: List<WifiApItem>, selected: Set<Int> = emptySet()) {
         items.clear()
         items.addAll(newItems)
+        selectedIndices = selected.toSet()
         notifyDataSetChanged()
     }
 
@@ -24,7 +29,9 @@ class WifiApAdapter : RecyclerView.Adapter<WifiApAdapter.ViewHolder>() {
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
-        holder.tvSsid.text = item.ssid
+        val isSelected = selectedIndices.contains(item.index)
+
+        holder.tvSsid.text = "[${item.index}] ${item.ssid}"
         holder.tvBand.text = item.band
         holder.tvBand.setBackgroundColor(
             if (item.band == "5G") Color.parseColor("#0277BD") else Color.parseColor("#EF6C00")
@@ -38,11 +45,20 @@ class WifiApAdapter : RecyclerView.Adapter<WifiApAdapter.ViewHolder>() {
             }
         )
         holder.tvDetails.text = "CH ${item.channel}  |  ${item.security}  |  ${item.bssid}"
+
+        holder.cardAp.setCardBackgroundColor(
+            Color.parseColor(if (isSelected) "#172554" else "#1E1E1E")
+        )
+        holder.cardAp.strokeColor = Color.parseColor(if (isSelected) "#3B82F6" else "#2C2C2C")
+        holder.cardAp.strokeWidth = if (isSelected) 4 else 2
+
+        holder.itemView.setOnClickListener { onItemClick(item) }
     }
 
     override fun getItemCount(): Int = items.size
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val cardAp: MaterialCardView = view.findViewById(R.id.cardAp)
         val tvBand: TextView = view.findViewById(R.id.tvBand)
         val tvSsid: TextView = view.findViewById(R.id.tvSsid)
         val tvRssi: TextView = view.findViewById(R.id.tvRssi)
