@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BW16 2.4G/5G 无线安全与诊断控制台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --band-5g: #0284c7;
+      --band-24g: #ea580c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 21px; }
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-pill.connected { border-color: var(--green); color: var(--green); }
+    .hint { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary { background: #334155; }
+    button.secondary:hover:not(:disabled) { background: #475569; }
+    button.danger { background: #dc2626; }
+    button.danger:hover:not(:disabled) { background: #b91c1c; }
+    button.outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.outline:hover:not(:disabled) { background: #1e293b; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .summary { font-size: 13px; color: var(--muted); }
+
+    .ap-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ap-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .ap-card.selected {
+      border-color: var(--primary);
+      background: #172554;
+    }
+    .ap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .ap-title { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+    .band-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .band-5g { background: var(--band-5g); }
+    .band-24g { background: var(--band-24g); }
+    .ssid {
+      font-weight: 600;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rssi { font-weight: 700; font-size: 13px; flex-shrink: 0; }
+    .rssi-good { color: var(--green); }
+    .rssi-mid { color: var(--amber); }
+    .rssi-weak { color: var(--red); }
+    .ap-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .panel-card h3 { margin: 0 0 10px; font-size: 15px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    input[type="text"], input[type="number"], select {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    input[type="text"] { flex: 1; min-width: 140px; }
+
+    .mon-bars { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .mon-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-family: monospace; }
+    .mon-ch { width: 46px; color: var(--muted); }
+    .mon-bar-bg { flex: 1; height: 12px; background: var(--card-2); border-radius: 6px; overflow: hidden; }
+    .mon-bar-fill { height: 100%; background: var(--primary); transition: width 0.2s; }
+    .mon-val { width: 150px; text-align: right; color: var(--text); }
+
+    .alert-feed {
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      background: var(--card-2);
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid var(--border);
+    }
+    .alert-item { padding: 4px 0; border-bottom: 1px solid #1e293b; color: #fca5a5; }
+
+    .hs-pills { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .hs-pill {
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hs-pill.ok { border-color: var(--green); color: var(--green); background: #052e16; }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .guide-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #cbd5e1;
+    }
+    .guide-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
+    .guide-card ul, .guide-card ol { margin: 6px 0 0; padding-left: 18px; }
+    .guide-card li { margin-bottom: 5px; }
+    .guide-card code {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+    }
+    .cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .cmd-table th, .cmd-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .cmd-table th { background: var(--card-2); color: var(--text); }
+    .cmd-table td code { color: #86efac; }
+
+    .cmd-bar { display: flex; gap: 8px; margin: 12px 0 10px; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+
+    /* Simple Mode (Wizard) */
+    .wizard-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .wizard-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .step-badge.done { background: var(--green); }
+    .simple-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .simple-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .simple-card.running {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .run-badge {
+      display: none;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #052e16;
+      color: var(--green);
+      border: 1px solid var(--green);
+      flex-shrink: 0;
+    }
+    .simple-card.running .run-badge { display: inline-block; }
+    .live-status-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    .live-item { display: flex; flex-direction: column; gap: 3px; }
+    .live-label { color: var(--muted); font-size: 11px; }
+    .live-val { color: var(--text); font-weight: 600; word-break: break-word; }
+    .live-val.active { color: var(--green); }
+    .live-val.warn { color: var(--amber); }
+    .live-val.err { color: var(--red); }
+    .mini-live {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 6px;
+    }
+    .simple-card h4 { margin: 0; font-size: 14px; color: var(--text); }
+    .simple-card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .simple-feedback {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+    .log-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 200px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #86efac;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BW16 2.4G/5G 无线安全与诊断控制台</h1>
+      <div class="header-right">
+        <div class="mode-switch">
+          <button id="btnModeSimple" class="mode-btn active">简单模式（傻瓜向导）</button>
+          <button id="btnModePro" class="mode-btn">专业模式（完整控制台）</button>
+        </div>
+        <div id="statusPill" class="status-pill">状态：未连接</div>
+      </div>
+    </header>
+
+    <div class="hint">
+      支持 Chrome / Edge：通过 <b>Web Serial (115200)</b> 或 <b>Web Bluetooth (BW16-WiFi-Scan)</b> 控制无屏幕版 BW16 固件。仅供授权安全研究与网络诊断使用。
+    </div>
+
+    <!-- Global Live Status Bar -->
+    <div id="liveStatusBar" class="live-status-bar">
+      <div class="live-item">
+        <span class="live-label">当前运行任务</span>
+        <span id="liveTaskName" class="live-val">空闲 (IDLE)</span>
+      </div>
+      <div class="live-item">
+        <span class="live-label">已选目标 AP</span>
+        <span id="liveTargetInfo" class="live-val">0 个（未选择）</span>
+      </div>
+      <div class="live-item">
+        <span class="live-label">最近指令执行情况</span>
+        <span id="liveCmdResult" class="live-val">等待连接或指令...</span>
+      </div>
+    </div>
+
+    <!-- Simple Mode (Foolproof 3-Step Wizard) -->
+    <div id="simpleModeView">
+      <div class="wizard-box">
+        <div class="wizard-title"><span id="badgeStep1" class="step-badge">第 1 步</span> 连接你的 BW16 设备</div>
+        <p class="hint" style="margin-bottom:8px;">用 USB 线插上电脑后点「一键连接 USB」，或用蓝牙连接「BW16-WiFi-Scan」。没有硬件也可点「模拟体验」先看效果。</p>
+        <div class="row" style="margin-bottom:0;">
+          <button id="sBtnSerial">🔌 一键连接 USB 串口</button>
+          <button id="sBtnBle" class="secondary">🔵 一键连接蓝牙 (BLE)</button>
+          <button id="sBtnDisconnect" class="outline" disabled>断开连接</button>
+          <button id="sBtnMock" class="outline">🎮 模拟体验（无需硬件）</button>
+          <button id="sBtnStopAll" class="danger" disabled>⏹ 一键全部停止</button>
+        </div>
+      </div>
+
+      <div class="wizard-box">
+        <div class="wizard-title"><span id="badgeStep2" class="step-badge">第 2 步</span> 扫描周围 Wi-Fi 并点选目标</div>
+        <p class="hint" style="margin-bottom:8px;">点击下方按钮扫描周边信号；如果要针对某个路由器做抓包或测试，只需<b>直接点击它的卡片</b>选中即可。</p>
+        <div class="row">
+          <button id="sBtnScan" disabled>📡 快速扫描周围 Wi-Fi</button>
+          <button id="sBtnDeepScan" class="secondary" disabled>🔍 深度扫描（含隐藏 Wi-Fi）</button>
+          <span id="sTargetLabel" class="summary">当前未选中目标（仅查信号/检测可不选）</span>
+        </div>
+        <div id="sApList" class="ap-list" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="wizard-box">
+        <div class="wizard-title"><span class="step-badge">第 3 步</span> 选择你要执行的操作（点一下即可开始）</div>
+        <div class="simple-grid">
+          <div class="simple-card" data-task="detect">
+            <div>
+              <div class="card-head"><h4>🛡️ 检测是否有人断我网</h4><span class="run-badge">运行中</span></div>
+              <p>监听周围异常的强制断网指令（Deauth），实时告诉你网络是否安全。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnDetect" disabled>开启检测</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="monitor">
+            <div>
+              <div class="card-head"><h4>📊 查看哪个 Wi-Fi 信道最空闲</h4><span class="run-badge">运行中</span></div>
+              <p>统计 2.4G / 5G 各信道数据包拥堵情况，帮你选出不卡顿的信道。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnMonitor" disabled>开始分析</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="capture">
+            <div>
+              <div class="card-head"><h4>📦 抓取 Wi-Fi 握手包</h4><span class="run-badge">运行中</span></div>
+              <p>需先在第 2 步点选 1 个目标 Wi-Fi，抓齐 M1+M2 后即可直接下载 .pcap。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnCapture" disabled>开始抓包</button>
+              <button id="sBtnCapDump" class="secondary" disabled>下载 .pcap</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="deauth">
+            <div>
+              <div class="card-head"><h4>🔓 测试路由器抗断网能力</h4><span class="run-badge">运行中</span></div>
+              <p>向第 2 步选中的路由器发送断网测试帧（WPA3 免疫；仅限测试自家设备）。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnDeauth" class="danger" disabled>开始测试</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="portal">
+            <div>
+              <div class="card-head"><h4>🌐 开启认证门户测试 (Portal)</h4><span class="run-badge">运行中</span></div>
+              <p>创建一个带验证页面的测试 Wi-Fi，终端连入后会自动弹出认证页并记录提交内容。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnPortal" class="secondary" disabled>开启认证页</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="beacon">
+            <div>
+              <div class="card-head"><h4>📶 模拟随机假热点 (Beacon)</h4><span class="run-badge">运行中</span></div>
+              <p>广播随机测试 Wi-Fi 名称（如 <code>TestNet_XXXX</code>），用于扫描压测。</p>
+              <div id="sBeaconLive" class="mini-live hidden"></div>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnBeaconRand" class="secondary" disabled>开启假热点</button>
+              <button class="outline card-stop-btn" disabled>停止</button>
+            </div>
+          </div>
+          <div class="simple-card" data-task="ble">
+            <div>
+              <div class="card-head"><h4>🔵 蓝牙广播弹窗测试 (BLE)</h4><span class="run-badge">运行中</span></div>
+              <p>广播蓝牙测试载荷；停止后自动恢复 <code>BW16-WiFi-Scan</code> 蓝牙控制。</p>
+            </div>
+            <div class="row" style="margin-bottom:0;">
+              <button id="sBtnBleSpam" class="secondary" disabled>开始测试</button>
+              <button id="sBtnBleStop" class="outline" disabled>停止并恢复</button>
+            </div>
+          </div>
+        </div>
+        <div id="sFeedback" class="simple-feedback">💡 <b>当前状态提示</b>：请先完成第 1 步连接设备（或点击「模拟体验」）。随时可点击右上角切换到「专业模式」。</div>
+      </div>
+
+      <div class="wizard-box">
+        <div class="wizard-title">📖 新手常见问题与名词解释</div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:13px;color:#cbd5e1;line-height:1.7;">
+          <li><b>为什么插上 USB 后点连接没反应？</b> 请使用电脑版 Chrome 或 Edge 浏览器，且不要同时打开其他串口助手占用 COM 口。</li>
+          <li><b>什么是握手包 (.pcap)？</b> 手机连 Wi-Fi 输密码验证时产生的加密交互数据包，抓齐 M1+M2 即可下载用 Wireshark 分析。</li>
+          <li><b>如何停止正在运行的功能？</b> 任何时候点击顶部的红色 <b>「一键全部停止」</b> 按钮即可立即停止所有任务。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Pro Mode (Original Full Console) -->
+    <div id="proModeView" class="hidden">
+
+    <div class="toolbar">
+      <button id="btnSerial">连接 USB 串口</button>
+      <button id="btnBle" class="secondary">连接蓝牙 (BLE)</button>
+      <button id="btnDisconnect" class="outline" disabled>断开</button>
+      <button id="btnScan" disabled>快速扫描 (scan)</button>
+      <button id="btnDeepScan" class="secondary" disabled>深度扫描 (deepscan)</button>
+      <button id="btnAuto" class="secondary" disabled>开启自动扫描</button>
+      <button id="btnInfo" class="secondary" disabled>设备状态 (info)</button>
+      <button id="btnStop" class="danger" disabled>停止当前任务 (stop)</button>
+      <button id="btnMock" class="outline">模拟数据测试</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-scan">AP 扫描与目标</button>
+      <button class="tab-btn" data-tab="tab-monitor">信道监视 & 攻击检测</button>
+      <button class="tab-btn" data-tab="tab-lab">无线测试工具</button>
+      <button class="tab-btn" data-tab="tab-capture">握手包抓取 & Portal</button>
+      <button class="tab-btn" data-tab="tab-guide">使用教程与功能说明</button>
+    </div>
+
+    <!-- Tab 1: Scan & Targets -->
+    <div id="tab-scan" class="tab-panel active">
+      <div class="filters">
+        <div class="chips">
+          <div class="chip active" data-band="ALL">全部频段</div>
+          <div class="chip" data-band="2.4G">仅 2.4G</div>
+          <div class="chip" data-band="5G">仅 5G</div>
+          <button id="btnSelectApply" class="secondary" disabled>下发已选目标</button>
+          <button id="btnSelectClear" class="outline" disabled>清空选择</button>
+        </div>
+        <div id="summary" class="summary">等待扫描...（点击卡片可勾选目标 AP）</div>
+      </div>
+      <div id="apList" class="ap-list"></div>
+    </div>
+
+    <!-- Tab 2: Monitor & Detect -->
+    <div id="tab-monitor" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>信道数据包监视器 (Monitor)</h3>
+          <div class="row">
+            <select id="monScope">
+              <option value="all">全部信道 (2.4G+5G)</option>
+              <option value="2g">仅 2.4G</option>
+              <option value="5g">仅 5G</option>
+              <option value="1">锁定 CH 1</option>
+              <option value="6">锁定 CH 6</option>
+              <option value="11">锁定 CH 11</option>
+              <option value="36">锁定 CH 36</option>
+              <option value="149">锁定 CH 149</option>
+            </select>
+            <button id="btnMonStart" disabled>启动监视</button>
+            <button class="outline stop-btn" disabled>停止</button>
+          </div>
+          <div id="monBars" class="mon-bars">
+            <div class="summary">暂无监视数据...</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Deauth / Disassoc 攻击帧检测 (Detect)</h3>
+          <div class="row">
+            <select id="detScope">
+              <option value="all">全部信道</option>
+              <option value="2g">仅 2.4G</option>
+              <option value="5g">仅 5G</option>
+            </select>
+            <button id="btnDetStart" disabled>启动检测</button>
+            <button id="btnDetSummary" class="secondary" disabled>统计汇总</button>
+            <button class="outline stop-btn" disabled>停止</button>
+          </div>
+          <div id="detFeed" class="alert-feed">
+            <div class="summary">等待检测告警...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Lab Testing -->
+    <div id="tab-lab" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>Wi-Fi 管理帧与干扰测试（需先在扫描页勾选目标）</h3>
+          <div class="row">
+            <button id="btnDeauth" class="danger" disabled>Deauth 解除认证</button>
+            <button id="btnDisassoc" class="danger" disabled>Disassoc 解除关联</button>
+            <button id="btnInterfere" class="danger" disabled>信道干扰 (Interfere)</button>
+            <button id="btnBbh" class="danger" disabled>广播黑洞 (BBH)</button>
+            <button id="btnDos" class="danger" disabled>AP 洪水 (DoS)</button>
+          </div>
+          <div class="row">
+            <button id="btnBeaconRand" class="secondary" disabled>随机信标洪水</button>
+            <button id="btnBeaconClone" class="secondary" disabled>克隆选中 AP 信标</button>
+          </div>
+          <div class="row">
+            <input id="customBeaconSsid" type="text" placeholder="自定义 SSID" value="BW16-Test-AP" />
+            <input id="customBeaconCh" type="number" min="1" max="165" value="1" style="width:72px;" />
+            <button id="btnBeaconCustom" class="secondary" disabled>发送自定义信标</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>BLE 蓝牙广播测试</h3>
+          <div class="row">
+            <input id="bleBeaconName" type="text" placeholder="BLE 信标名称" value="BW16-Beacon" />
+            <button id="btnBleBeacon" class="secondary" disabled>BLE 信标广播</button>
+          </div>
+          <div class="row">
+            <select id="bleSpamType">
+              <option value="all">全部平台 (All)</option>
+              <option value="apple">Apple</option>
+              <option value="android">Android</option>
+              <option value="win">Windows</option>
+              <option value="samsung">Samsung</option>
+            </select>
+            <button id="btnBleSpam" class="secondary" disabled>启动 BLE 弹窗测试</button>
+            <button id="btnBleRestore" class="outline" disabled>恢复 BLE UART</button>
+          </div>
+          <div class="hint">注意：若通过 BLE 连接板子，修改 BLE 广播可能会影响当前蓝牙连接，建议此类测试使用 USB 串口控制。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Capture & Portal -->
+    <div id="tab-capture" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel-card">
+          <h3>WPA/WPA2 握手包抓取 (Handshake Capture)</h3>
+          <div class="row">
+            <button id="btnCapActive" disabled>主动抓包 (1st 目标)</button>
+            <button id="btnCapHigh" class="secondary" disabled>高效抓包</button>
+            <button id="btnCapPassive" class="secondary" disabled>被动抓包</button>
+            <button id="btnCapDump" class="secondary" disabled>导出 PCAP</button>
+            <button class="outline stop-btn" disabled>停止</button>
+          </div>
+          <div class="hs-pills">
+            <span id="hsM1" class="hs-pill">M1</span>
+            <span id="hsM2" class="hs-pill">M2</span>
+            <span id="hsM3" class="hs-pill">M3</span>
+            <span id="hsM4" class="hs-pill">M4</span>
+            <span id="hsClients" class="hs-pill">Clients: 0</span>
+          </div>
+          <div id="capInfo" class="summary">请先扫描并勾选第 1 个目标 AP。</div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Captive Portal / 内置 WebUI</h3>
+          <div class="row">
+            <select id="portalStyle">
+              <option value="1">样式 1：路由器安全验证</option>
+              <option value="2">样式 2：固件安全升级</option>
+              <option value="3">样式 3：WLAN 认证门户</option>
+            </select>
+            <input id="portalSsid" type="text" placeholder="门户 AP SSID（留空用选中目标）" />
+            <input id="portalCh" type="number" min="1" max="13" value="1" style="width:72px;" />
+          </div>
+          <div class="row">
+            <button id="btnPortalStart" disabled>启动 Portal</button>
+            <button id="btnPortalPwd" class="secondary" disabled>查看提交记录</button>
+            <button id="btnPortalStop" class="outline" disabled>停止 Portal</button>
+            <button id="btnWebuiStart" class="secondary" disabled>启动 WebUI AP</button>
+            <button id="btnWebuiStop" class="outline" disabled>停止 WebUI</button>
+          </div>
+          <div id="portalFeed" class="alert-feed">
+            <div class="summary">等待门户访问与提交事件...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Guide & Tutorial -->
+    <div id="tab-guide" class="tab-panel">
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>1. 工具定位与连接准备</h3>
+          <p>本控制台用于控制 <b>BW16 (RTL8720DN)</b> 无屏幕版 2.4G/5G 双频无线诊断与安全测试固件，所有功能均可通过 <b>USB 串口 (115200)</b> 或 <b>BLE 蓝牙 (BW16-WiFi-Scan)</b> 远程触发。</p>
+          <ol>
+            <li><b>烧录固件</b>：按住板子上的 <code>Burn</code> 键不放，按一下 <code>RST</code> 后松开进入下载模式，使用 <code>arduino-cli</code> 或 Arduino IDE (AmebaD 3.1.7) 烧录，完成后按 <code>RST</code> 重启。</li>
+            <li><b>连接控制台</b>：使用桌面版 Chrome / Edge 打开本页面，点击顶部 <b>连接 USB 串口</b>（推荐，带宽高且不受 BLE 广播测试影响）或 <b>连接蓝牙 (BLE)</b>。</li>
+            <li><b>离线体验</b>：未连接硬件时，可点击 <b>模拟数据测试</b> 体验界面解析效果。</li>
+          </ol>
+          <p style="color:#fbbf24; margin-top:8px;">注意：请仅在个人实验环境或已获明确授权的网络中进行测试，切勿用于未授权的第三方网络。</p>
+        </div>
+
+        <div class="guide-card">
+          <h3>2. 核心功能作用说明</h3>
+          <ul>
+            <li><b>AP 扫描与目标选择</b>：支持常规快速扫描 (<code>scan</code>) 与逐信道混杂深度扫描 (<code>deepscan</code>)，可发现 2.4G/5G 热点及隐藏 SSID；点击卡片可勾选目标。</li>
+            <li><b>信道监视器 (Monitor)</b>：按信道统计总包数、管理帧 (MGMT)、数据帧 (DATA) 及异常解除认证帧 (DEAUTH)，用于排查信道拥塞与异常流量。</li>
+            <li><b>攻击帧检测 (Detect)</b>：实时监听无线环境中的 Deauth / Disassoc 管理帧并输出告警（含源 MAC、目标 MAC、BSSID 与原因码）。</li>
+            <li><b>无线测试工具</b>：包含 Deauth 测试（仅对未启用 PMF 的 WPA2 有效，WPA3 免疫）、信标广播（随机/克隆/自定义）、多信道干扰、广播黑洞 (BBH)、AP 认证/关联负载测试及 BLE 广播测试。</li>
+            <li><b>握手包抓取 &amp; Portal</b>：捕获 WPA/WPA2 四次握手帧 (M1–M4) 并支持一键导出标准 <code>.pcap</code> 文件；Captive Portal 可启动测试热点与本地 DNS 重定向以验证终端认证跳转行为。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>3. 典型操作流程示例</h3>
+          <ol>
+            <li><b>扫描并锁定目标</b>：点击 <b>快速扫描</b> 或 <b>深度扫描</b> → 在「AP 扫描与目标」页点击目标 AP 卡片使其高亮 → 点击 <b>下发已选目标</b>。</li>
+            <li><b>无线安全审计与抓包</b>：切换到「握手包抓取 &amp; Portal」页，点击 <b>主动抓包</b>（或被动抓包），等待 <code>M1</code>、<code>M2</code> 亮绿后点击 <b>导出 PCAP</b> 下载抓包文件。</li>
+            <li><b>环境信道巡检</b>：切换到「信道监视 &amp; 攻击检测」页，选择监控频段后点击 <b>启动监视</b> 或 <b>启动检测</b>。</li>
+            <li><b>随时终止任务</b>：任何后台模式运行时，点击顶部红色 <b>停止当前任务 (stop)</b> 即可立即停止并恢复空闲状态。</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <h3>4. 串口 / BLE 指令速查表</h3>
+          <table class="cmd-table">
+            <thead>
+              <tr><th>指令</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>scan [2g|5g]</code> / <code>deepscan</code></td><td>快速扫描 / 逐信道深度扫描</td></tr>
+              <tr><td><code>select 1,2</code> / <code>targets</code></td><td>按序号勾选目标 AP / 查看已选目标</td></tr>
+              <tr><td><code>monitor [all|2g|5g|ch]</code></td><td>启动信道数据包速率监视</td></tr>
+              <tr><td><code>detect [all|2g|5g|ch]</code> / <code>summary</code></td><td>启动 Deauth / Disassoc 帧检测 / 查看统计</td></tr>
+              <tr><td><code>deauth start</code> / <code>disassoc start</code></td><td>对已选目标发送解除认证 / 解除关联帧测试</td></tr>
+              <tr><td><code>beacon random|clone|custom</code></td><td>随机 / 克隆 / 自定义 SSID 信标广播</td></tr>
+              <tr><td><code>interfere start</code> / <code>bbh start</code> / <code>dos start</code></td><td>信道干扰 / 广播黑洞 / Auth-Assoc 负载测试</td></tr>
+              <tr><td><code>capture start [active|passive|high]</code> / <code>dump</code></td><td>抓取 EAPOL 握手包（含 Beacon）/ 导出帧</td></tr>
+              <tr><td><code>portal start [1-3] [ssid] [ch]</code> / <code>passwords</code></td><td>启动多样式 Captive Portal / 查看提交记录</td></tr>
+              <tr><td><code>webui start|stop</code></td><td>启动内置 WebUI AP (BW16-WebUI / 1234567890)</td></tr>
+              <tr><td><code>ble beacon &lt;name&gt;</code> / <code>ble spam</code> / <code>ble stop</code></td><td>BLE 广播测试 (All/Apple/Android/Win/Samsung)</td></tr>
+              <tr><td><code>stop</code> / <code>info</code> / <code>help</code></td><td>停止当前任务 / 查看设备与内存状态 / 帮助</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cmd-bar">
+      <input id="cmdInput" type="text" placeholder="输入自定义指令（如 help / scan / deepscan / monitor / detect / info / stop）按回车发送" />
+      <button id="btnSend" class="secondary">发送</button>
+      <button id="btnClearLog" class="outline">清空日志</button>
+    </div>
+
+    <div id="logBox" class="log-box"></div>
+    </div><!-- End Pro Mode -->
+  </div>
+
+  <script>
+    const NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+    const NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+    const ROW_REGEX = /^\s*(\d+)\s*\|\s*(2\.4G|5G)\s*\|\s*(\d+)\s*\|\s*(-?\d+)\s*\|\s*([^|]+?)\s*\|\s*([0-9A-Fa-f:]{17})\s*\|\s*(.*)$/;
+
+    let transport = null;
+    let serialPort = null, serialReader = null, serialWriter = null;
+    let bleDevice = null, bleRxChar = null;
+    let lineBuffer = "", autoScanOn = false;
+
+    let allAps = [], pendingAps = [], selectedIndices = new Set();
+    let currentBandFilter = "ALL";
+    let monStats = new Map();
+    let pcapCollecting = false, pcapHexFrames = [];
+
+    const statusPill = document.getElementById("statusPill");
+    const apList = document.getElementById("apList");
+    const summaryEl = document.getElementById("summary");
+    const logBox = document.getElementById("logBox");
+    const cmdInput = document.getElementById("cmdInput");
+
+    const connDependentIds = [
+      "btnDisconnect", "btnScan", "btnDeepScan", "btnAuto", "btnInfo", "btnStop",
+      "btnSelectApply", "btnSelectClear", "btnMonStart", "btnDetStart", "btnDetSummary",
+      "btnDeauth", "btnDisassoc", "btnInterfere", "btnBbh", "btnDos",
+      "btnBeaconRand", "btnBeaconClone", "btnBeaconCustom",
+      "btnBleBeacon", "btnBleSpam", "btnBleRestore",
+      "btnCapActive", "btnCapHigh", "btnCapPassive", "btnCapDump",
+      "btnPortalStart", "btnPortalPwd", "btnPortalStop", "btnWebuiStart", "btnWebuiStop",
+      "sBtnDisconnect", "sBtnStopAll", "sBtnScan", "sBtnDeepScan",
+      "sBtnDetect", "sBtnMonitor", "sBtnCapture", "sBtnCapDump",
+      "sBtnDeauth", "sBtnPortal", "sBtnBeaconRand", "sBtnBleSpam", "sBtnBleStop"
+    ];
+
+    let activeTaskKey = null;
+    let hasHandshakeData = false;
+
+    function updateUiLocks() {
+      const isConn = transport !== null;
+      const hasTarget = isConn && selectedIndices.size > 0;
+      const isRunning = isConn && activeTaskKey !== null;
+
+      // 1. Base connection-dependent controls (no target required)
+      const baseConnIds = [
+        "btnDisconnect", "btnScan", "btnDeepScan", "btnAuto", "btnInfo",
+        "btnMonStart", "btnDetStart", "btnDetSummary",
+        "btnBeaconRand", "btnBeaconCustom",
+        "btnBleBeacon", "btnBleSpam", "btnBleRestore",
+        "btnPortalStart", "btnPortalPwd", "btnPortalStop", "btnWebuiStart", "btnWebuiStop",
+        "sBtnDisconnect", "sBtnScan", "sBtnDeepScan",
+        "sBtnDetect", "sBtnMonitor", "sBtnPortal", "sBtnBeaconRand", "sBtnBleSpam"
+      ];
+      baseConnIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !isConn;
+      });
+
+      // 2. Target-dependent controls (locked if no AP selected or selection cleared)
+      const targetReqIds = [
+        "btnSelectApply", "btnSelectClear",
+        "btnDeauth", "btnDisassoc", "btnInterfere", "btnBbh", "btnDos", "btnBeaconClone",
+        "btnCapActive", "btnCapHigh", "btnCapPassive",
+        "sBtnCapture", "sBtnDeauth"
+      ];
+      targetReqIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = !hasTarget;
+          if (!isConn) el.title = "请先连接设备";
+          else if (!hasTarget) el.title = "请先选择至少 1 个目标 AP";
+          else el.title = "";
+        }
+      });
+
+      // 3. Handshake PCAP export lock
+      ["btnCapDump", "sBtnCapDump"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !(isConn && hasHandshakeData);
+      });
+
+      // 4. Stop buttons lock (only enabled when a task is actually running)
+      ["btnStop", "sBtnStopAll"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !isRunning;
+      });
+      document.querySelectorAll(".stop-btn").forEach(b => { b.disabled = !isRunning; });
+      document.querySelectorAll(".simple-card").forEach(card => {
+        const stopBtn = card.querySelector(".card-stop-btn");
+        if (stopBtn) stopBtn.disabled = !(isConn && activeTaskKey === card.dataset.task);
+      });
+      const bleStop = document.getElementById("sBtnBleStop");
+      if (bleStop) bleStop.disabled = !(isConn && activeTaskKey === "ble");
+    }
+
+    function setSimpleFeedback(html) {
+      const el = document.getElementById("sFeedback");
+      if (el) el.innerHTML = html;
+    }
+
+    function setActiveTask(taskKey, label) {
+      activeTaskKey = taskKey || null;
+      document.querySelectorAll(".simple-card").forEach(c => {
+        c.classList.toggle("running", activeTaskKey && c.dataset.task === activeTaskKey);
+      });
+      const el = document.getElementById("liveTaskName");
+      if (el) {
+        el.textContent = label || "空闲 (IDLE)";
+        el.className = "live-val" + (activeTaskKey ? " active" : "");
+      }
+      const bl = document.getElementById("sBeaconLive");
+      if (bl && activeTaskKey !== "beacon") {
+        bl.textContent = "";
+        bl.classList.add("hidden");
+      }
+      updateUiLocks();
+    }
+
+    function setCmdStatus(text, level = "") {
+      const el = document.getElementById("liveCmdResult");
+      if (el) {
+        el.textContent = text;
+        el.className = "live-val" + (level ? " " + level : "");
+      }
+    }
+
+    function setConnected(mode, label) {
+      transport = mode;
+      const isConn = mode !== null;
+      statusPill.textContent = "状态：" + label;
+      statusPill.classList.toggle("connected", isConn);
+      const b1 = document.getElementById("badgeStep1");
+      if (b1) b1.classList.toggle("done", isConn);
+      if (isConn) {
+        setCmdStatus("已连接：" + label, "active");
+        setSimpleFeedback("✅ <b>已连接设备</b>（" + escapeHtml(label) + "）。请点击第 2 步「快速扫描周围 Wi-Fi」。");
+      } else {
+        hasHandshakeData = false;
+        setActiveTask(null, "空闲 (IDLE)");
+        setCmdStatus("未连接设备", "");
+        setSimpleFeedback("💡 <b>当前未连接</b>：请先完成第 1 步连接设备（或点击「模拟体验」）。");
+      }
+      updateUiLocks();
+    }
+
+    function appendLog(text) {
+      logBox.textContent += text + "\n";
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function handleIncomingChunk(chunk) {
+      lineBuffer += chunk;
+      let idx;
+      while ((idx = lineBuffer.indexOf("\n")) >= 0) {
+        const line = lineBuffer.slice(0, idx).replace(/\r/g, "");
+        lineBuffer = lineBuffer.slice(idx + 1);
+        handleLine(line);
+      }
+    }
+
+    function handleLine(line) {
+      appendLog(line);
+
+      if (line.startsWith("[*] Scanning")) {
+        pendingAps = [];
+        summaryEl.textContent = "正在扫描 2.4G / 5G 热点...";
+        setActiveTask("scan", "正在扫描 Wi-Fi...");
+        setCmdStatus("正在扫描周边 2.4G/5G 热点...", "active");
+        return;
+      }
+      const m = ROW_REGEX.exec(line);
+      if (m) {
+        pendingAps.push({
+          index: Number(m[1]),
+          band: m[2],
+          channel: Number(m[3]),
+          rssi: Number(m[4]),
+          security: m[5].trim(),
+          bssid: m[6].trim(),
+          ssid: (m[7] || "").trim() || "<Hidden>"
+        });
+        return;
+      }
+      if (line.startsWith("Total:")) {
+        allAps = pendingAps.slice();
+        selectedIndices.clear();
+        renderAps();
+        setActiveTask(null, "空闲 (IDLE)");
+        setCmdStatus("扫描完成：" + line, "active");
+        setSimpleFeedback(`📡 <b>扫描完成</b>：共发现 <b>${allAps.length}</b> 个 Wi-Fi 热点。可直接点击卡片选中目标。`);
+        return;
+      }
+      if (line.startsWith("[BEACON] ")) {
+        const ch = /CH=(\d+)/.exec(line)?.[1] || "?";
+        const ssid = /SSID=([^\s]+)/.exec(line)?.[1] || "";
+        const bl = document.getElementById("sBeaconLive");
+        if (bl) {
+          bl.textContent = `正在广播：${ssid} (信道 CH ${ch})`;
+          bl.classList.remove("hidden");
+        }
+        setActiveTask("beacon", `信标广播中 (${ssid})`);
+        setSimpleFeedback(`📶 <b>假热点广播中</b>：当前正在信道 <b>CH ${ch}</b> 广播 <code>${escapeHtml(ssid)}</code>（每轮 6 个随机名称轮换）。`);
+        return;
+      }
+      if (line.startsWith("[MON] ")) {
+        setActiveTask("monitor", "信道监视中 (Monitor)");
+        parseMonitorLine(line);
+        return;
+      }
+      if (line.startsWith("[DETECT] ")) {
+        setActiveTask("detect", "安全检测中 (Detect)");
+        addDetectAlert(line);
+        return;
+      }
+      if (line.startsWith("[CAP] ")) {
+        setActiveTask("capture", "握手包抓取中 (Capture)");
+        parseCapStatus(line);
+        return;
+      }
+      if (line.startsWith("[PORTAL] ")) {
+        addPortalEvent(line);
+        return;
+      }
+      if (line.startsWith("[!] ")) {
+        setCmdStatus(line.slice(4), "err");
+        setSimpleFeedback("⚠️ <b>操作提示</b>：" + escapeHtml(line.slice(4)));
+        return;
+      }
+      if (line.startsWith("[?] ")) {
+        setCmdStatus(line.slice(4), "warn");
+        return;
+      }
+      if (line.startsWith("[*] ")) {
+        const msg = line.slice(4);
+        setCmdStatus(msg, "active");
+        if (msg.includes("Stopped mode") || msg.includes("Already IDLE") || msg.includes("Portal stopped") || msg.includes("Web server stopped") || msg.includes("BLE UART advertisement restored")) {
+          setActiveTask(null, "空闲 (IDLE)");
+          setSimpleFeedback("⏹ <b>已停止</b>：" + escapeHtml(msg));
+        } else if (msg.includes("Monitor started")) {
+          setActiveTask("monitor", "信道监视中 (Monitor)");
+        } else if (msg.includes("detector started")) {
+          setActiveTask("detect", "安全检测中 (Detect)");
+        } else if (msg.includes("Deauth test started") || msg.includes("Disassoc test started")) {
+          setActiveTask("deauth", "抗断网测试中 (Deauth/Disassoc)");
+        } else if (msg.includes("Beacon") && msg.includes("started")) {
+          setActiveTask("beacon", "假热点信标广播中");
+        } else if (msg.includes("Handshake capture started")) {
+          setActiveTask("capture", "握手包抓取中");
+        } else if (msg.includes("Portal AP started")) {
+          setActiveTask("portal", "Portal 认证页运行中");
+        } else if (msg.includes("WebUI AP started")) {
+          setActiveTask("portal", "WebUI AP 运行中 (192.168.1.1)");
+        } else if (msg.includes("BLE advertisement test started")) {
+          setActiveTask("ble", "BLE 广播测试中");
+        }
+      }
+      if (line === "[CAP_DUMP_BEGIN]") {
+        pcapCollecting = true;
+        pcapHexFrames = [];
+        return;
+      }
+      if (pcapCollecting && line.startsWith("[PCAP_FRAME] ")) {
+        const parts = line.split(" ");
+        if (parts.length >= 3) pcapHexFrames.push(parts[2]);
+        return;
+      }
+      if (line === "[CAP_DUMP_END]") {
+        pcapCollecting = false;
+        downloadPcap(pcapHexFrames);
+      }
+    }
+
+    function parseMonitorLine(line) {
+      const chM = /CH=(\d+)/.exec(line);
+      const pkM = /PKTS=(\d+)/.exec(line);
+      const mgM = /MGMT=(\d+)/.exec(line);
+      const dtM = /DATA=(\d+)/.exec(line);
+      const deM = /DEAUTH=(\d+)/.exec(line);
+      if (!chM || !pkM) return;
+      monStats.set(Number(chM[1]), {
+        pkts: Number(pkM[1]),
+        mgmt: mgM ? Number(mgM[1]) : 0,
+        data: dtM ? Number(dtM[1]) : 0,
+        deauth: deM ? Number(deM[1]) : 0
+      });
+      const container = document.getElementById("monBars");
+      const maxPkts = Math.max(10, ...Array.from(monStats.values()).map(v => v.pkts));
+      const sorted = Array.from(monStats.entries()).sort((a, b) => a[0] - b[0]);
+      container.innerHTML = sorted.map(([ch, st]) => {
+        const pct = Math.min(100, Math.round((st.pkts / maxPkts) * 100));
+        return `<div class="mon-row">
+          <span class="mon-ch">CH ${ch}</span>
+          <div class="mon-bar-bg"><div class="mon-bar-fill" style="width:${pct}%"></div></div>
+          <span class="mon-val">${st.pkts} pkt (M:${st.mgmt} D:${st.data} !:${st.deauth})</span>
+        </div>`;
+      }).join("");
+      if (sorted.length > 0) {
+        const quietest = sorted.reduce((a, b) => (a[1].pkts <= b[1].pkts ? a : b));
+        const busiest = sorted.reduce((a, b) => (a[1].pkts >= b[1].pkts ? a : b));
+        setSimpleFeedback(`📊 <b>信道分析中</b>：当前最空闲信道 <b>CH ${quietest[0]}</b>（${quietest[1].pkts} 包），最拥堵信道 <b>CH ${busiest[0]}</b>（${busiest[1].pkts} 包）。`);
+      }
+    }
+
+    function addDetectAlert(line) {
+      const feed = document.getElementById("detFeed");
+      if (feed.querySelector(".summary")) feed.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "alert-item";
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${line}`;
+      feed.prepend(div);
+      setSimpleFeedback(`🚨 <b>安全告警</b>：检测到异常强制断网帧 → <code>${escapeHtml(line)}</code>`);
+    }
+
+    function addPortalEvent(line) {
+      const feed = document.getElementById("portalFeed");
+      if (feed.querySelector(".summary")) feed.innerHTML = "";
+      const div = document.createElement("div");
+      div.className = "alert-item";
+      div.style.color = "#93c5fd";
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${line}`;
+      feed.prepend(div);
+      setSimpleFeedback(`🌐 <b>门户捕获通知</b>：<code>${escapeHtml(line)}</code>`);
+    }
+
+    function parseCapStatus(line) {
+      const m1 = /M1=(\d)/.exec(line)?.[1] === "1";
+      const m2 = /M2=(\d)/.exec(line)?.[1] === "1";
+      const m3 = /M3=(\d)/.exec(line)?.[1] === "1";
+      const m4 = /M4=(\d)/.exec(line)?.[1] === "1";
+      const cl = /CLIENTS=(\d+)/.exec(line)?.[1] || "0";
+      hasHandshakeData = (m1 || m2 || m3 || m4);
+      updateUiLocks();
+      document.getElementById("hsM1").classList.toggle("ok", m1);
+      document.getElementById("hsM2").classList.toggle("ok", m2);
+      document.getElementById("hsM3").classList.toggle("ok", m3);
+      document.getElementById("hsM4").classList.toggle("ok", m4);
+      document.getElementById("hsClients").textContent = "Clients: " + cl;
+      document.getElementById("capInfo").textContent = (m1 && m2)
+        ? "已捕获有效握手包 (M1+M2)，可点击「导出 PCAP」下载。"
+        : "正在监听 EAPOL 握手帧...";
+      setSimpleFeedback((m1 && m2)
+        ? `✅ <b>握手包抓包完成</b>（M1=${m1?1:0}, M2=${m2?1:0}, M3=${m3?1:0}, M4=${m4?1:0}）！请点击卡片中的「下载 .pcap」。`
+        : `📦 <b>正在抓包</b>（M1=${m1?1:0}, M2=${m2?1:0}, M3=${m3?1:0}, M4=${m4?1:0}，已发现客户端 ${cl} 个）...`);
+    }
+
+    function downloadPcap(hexFrames) {
+      if (!hexFrames.length) {
+        alert("当前没有可导出的握手帧。");
+        return;
+      }
+      // Build standard libpcap (LINKTYPE_IEEE802_11 = 105)
+      const chunks = [];
+      const gh = new ArrayBuffer(24);
+      const dv = new DataView(gh);
+      dv.setUint32(0, 0xa1b2c3d4, true);
+      dv.setUint16(4, 2, true);
+      dv.setUint16(6, 4, true);
+      dv.setInt32(8, 0, true);
+      dv.setUint32(12, 0, true);
+      dv.setUint32(16, 65535, true);
+      dv.setUint32(20, 105, true); // IEEE 802.11
+      chunks.push(new Uint8Array(gh));
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      hexFrames.forEach((hex, i) => {
+        const bytes = new Uint8Array(hex.length / 2);
+        for (let j = 0; j < bytes.length; j++) {
+          bytes[j] = parseInt(hex.substr(j * 2, 2), 16);
+        }
+        const ph = new ArrayBuffer(16);
+        const pdv = new DataView(ph);
+        pdv.setUint32(0, nowSec, true);
+        pdv.setUint32(4, i * 1000, true);
+        pdv.setUint32(8, bytes.length, true);
+        pdv.setUint32(12, bytes.length, true);
+        chunks.push(new Uint8Array(ph));
+        chunks.push(bytes);
+      });
+
+      const blob = new Blob(chunks, { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bw16_handshake_${Date.now()}.pcap`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAps() {
+      const filtered = currentBandFilter === "ALL"
+        ? allAps
+        : allAps.filter(ap => ap.band === currentBandFilter);
+
+      const c24 = allAps.filter(ap => ap.band === "2.4G").length;
+      const c5 = allAps.filter(ap => ap.band === "5G").length;
+      summaryEl.textContent = `显示 ${filtered.length} 个热点（总计 ${allAps.length} | 2.4G: ${c24} | 5G: ${c5} | 已选目标: ${selectedIndices.size}）`;
+
+      apList.innerHTML = "";
+      const sApList = document.getElementById("sApList");
+      if (sApList) sApList.innerHTML = "";
+
+      const renderCardInto = (container, ap) => {
+        const card = document.createElement("div");
+        card.className = "ap-card" + (selectedIndices.has(ap.index) ? " selected" : "");
+        const rssiClass = ap.rssi >= -60 ? "rssi-good" : (ap.rssi >= -75 ? "rssi-mid" : "rssi-weak");
+        const bandClass = ap.band === "5G" ? "band-5g" : "band-24g";
+
+        card.innerHTML = `
+          <div class="ap-top">
+            <div class="ap-title">
+              <span class="band-badge ${bandClass}">${ap.band}</span>
+              <span class="ssid" title="${escapeHtml(ap.ssid)}">[${ap.index}] ${escapeHtml(ap.ssid)}</span>
+            </div>
+            <span class="rssi ${rssiClass}">${ap.rssi} dBm</span>
+          </div>
+          <div class="ap-meta">CH ${ap.channel} | ${escapeHtml(ap.security)} | ${escapeHtml(ap.bssid)}</div>
+        `;
+        card.addEventListener("click", () => {
+          if (selectedIndices.has(ap.index)) selectedIndices.delete(ap.index);
+          else selectedIndices.add(ap.index);
+          renderAps();
+        });
+        container.appendChild(card);
+      };
+
+      for (const ap of filtered) {
+        renderCardInto(apList, ap);
+      }
+      if (sApList) {
+        for (const ap of allAps) {
+          renderCardInto(sApList, ap);
+        }
+      }
+      const b2 = document.getElementById("badgeStep2");
+      if (b2) b2.classList.toggle("done", allAps.length > 0);
+      const sTargetLabel = document.getElementById("sTargetLabel");
+      const liveTargetInfo = document.getElementById("liveTargetInfo");
+      if (selectedIndices.size === 0) {
+        if (sTargetLabel) {
+          sTargetLabel.textContent = allAps.length > 0
+            ? `已扫描到 ${allAps.length} 个热点（点击卡片可选中目标）`
+            : "当前未选中目标（仅查信号/检测可不选）";
+        }
+        if (liveTargetInfo) liveTargetInfo.textContent = "0 个（未选择）";
+      } else {
+        const names = allAps.filter(a => selectedIndices.has(a.index)).map(a => a.ssid).join(", ");
+        if (sTargetLabel) sTargetLabel.textContent = `已选中 ${selectedIndices.size} 个目标：${names}`;
+        if (liveTargetInfo) liveTargetInfo.textContent = `${selectedIndices.size} 个：${names}`;
+      }
+      updateUiLocks();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function sendCommand(cmd) {
+      const clean = cmd.trim();
+      if (!clean) return;
+      appendLog("> " + clean);
+      setCmdStatus("已发送指令：" + clean + " ...", "");
+      if (transport === "serial" && serialWriter) {
+        await serialWriter.write(new TextEncoder().encode(clean + "\r\n"));
+      } else if (transport === "ble" && bleRxChar) {
+        await bleRxChar.writeValue(new TextEncoder().encode(clean + "\n"));
+      } else {
+        setCmdStatus("发送失败：未连接设备", "err");
+        appendLog("[!] 未连接设备，请先连接 USB 串口或 BLE 蓝牙");
+      }
+    }
+
+    // Mode switcher (Simple vs Pro)
+    const btnModeSimple = document.getElementById("btnModeSimple");
+    const btnModePro = document.getElementById("btnModePro");
+    const simpleModeView = document.getElementById("simpleModeView");
+    const proModeView = document.getElementById("proModeView");
+
+    btnModeSimple.addEventListener("click", () => {
+      btnModeSimple.classList.add("active");
+      btnModePro.classList.remove("active");
+      simpleModeView.classList.remove("hidden");
+      proModeView.classList.add("hidden");
+    });
+    btnModePro.addEventListener("click", () => {
+      btnModePro.classList.add("active");
+      btnModeSimple.classList.remove("active");
+      proModeView.classList.remove("hidden");
+      simpleModeView.classList.add("hidden");
+    });
+
+    // Simple Mode button bindings
+    document.getElementById("sBtnSerial").addEventListener("click", () => document.getElementById("btnSerial").click());
+    document.getElementById("sBtnBle").addEventListener("click", () => document.getElementById("btnBle").click());
+    document.getElementById("sBtnDisconnect").addEventListener("click", disconnectAll);
+    document.getElementById("sBtnMock").addEventListener("click", () => document.getElementById("btnMock").click());
+    document.getElementById("sBtnStopAll").addEventListener("click", () => {
+      sendCommand("stop");
+      setSimpleFeedback("⏹ <b>已停止当前任务</b>，设备已恢复空闲状态。");
+    });
+    document.getElementById("sBtnScan").addEventListener("click", () => {
+      setSimpleFeedback("📡 <b>正在快速扫描周围 2.4G / 5G Wi-Fi...</b>");
+      sendCommand("scan");
+    });
+    document.getElementById("sBtnDeepScan").addEventListener("click", () => {
+      setSimpleFeedback("🔍 <b>正在逐信道深度扫描（耗时约 5 秒）...</b>");
+      sendCommand("deepscan");
+    });
+    document.getElementById("sBtnDetect").addEventListener("click", () => {
+      setSimpleFeedback("🛡️ <b>已开启全频段安全检测</b>：正在监听是否有异常断网帧，若发现将立即在此告警。");
+      sendCommand("detect all");
+    });
+    document.getElementById("sBtnMonitor").addEventListener("click", () => {
+      monStats.clear();
+      setSimpleFeedback("📊 <b>已开启信道拥堵分析</b>：正在轮询 2.4G / 5G 各信道数据流量...");
+      sendCommand("monitor all");
+    });
+    document.getElementById("sBtnCapture").addEventListener("click", () => {
+      if (selectedIndices.size === 0) return alert("请先在第 2 步点击选择一个目标 Wi-Fi 卡片！");
+      ensureSelectedThenRun("capture start");
+    });
+    document.getElementById("sBtnCapDump").addEventListener("click", () => sendCommand("capture dump"));
+    document.getElementById("sBtnDeauth").addEventListener("click", () => {
+      if (selectedIndices.size === 0) return alert("请先在第 2 步点击选择一个目标 Wi-Fi 卡片！");
+      setSimpleFeedback("🔓 <b>正在对选中目标进行抗断网测试</b>，测试完请点击「一键全部停止」。");
+      ensureSelectedThenRun("deauth start");
+    });
+    document.getElementById("sBtnPortal").addEventListener("click", () => {
+      setSimpleFeedback("🌐 <b>已启动认证门户测试热点</b>，终端连接该热点后将自动弹出认证页面。");
+      sendCommand("portal start 1");
+    });
+    document.getElementById("sBtnBeaconRand").addEventListener("click", () => {
+      setSimpleFeedback("📶 <b>正在启动随机假热点广播</b>，下方将实时显示当前广播的假热点名称，点击该卡片「停止」可单独关闭。");
+      sendCommand("beacon random");
+    });
+    document.getElementById("sBtnBleSpam").addEventListener("click", () => {
+      setSimpleFeedback("🔵 <b>已开启蓝牙广播测试</b>，点击该卡片「停止并恢复」可单独关闭并恢复正常蓝牙控制。");
+      sendCommand("ble spam all");
+    });
+    document.getElementById("sBtnBleStop").addEventListener("click", () => {
+      sendCommand("ble stop");
+    });
+    document.querySelectorAll(".card-stop-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sendCommand("stop");
+      });
+    });
+
+    // Tabs (Pro Mode)
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Serial & BLE connection
+    document.getElementById("btnSerial").addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        alert("当前浏览器不支持 Web Serial API，请使用桌面版 Chrome 或 Edge。");
+        return;
+      }
+      try {
+        await disconnectAll();
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 115200 });
+        try { await serialPort.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
+        serialWriter = serialPort.writable.getWriter();
+        setConnected("serial", "USB 串口已连接 (115200)");
+        appendLog("[*] Web Serial 已连接");
+        const decoder = new TextDecoderStream();
+        serialPort.readable.pipeTo(decoder.writable).catch(() => {});
+        serialReader = decoder.readable.getReader();
+        (async () => {
+          try {
+            while (true) {
+              const { value, done } = await serialReader.read();
+              if (done) break;
+              if (value) handleIncomingChunk(value);
+            }
+          } catch (e) {
+            appendLog("[!] 串口读取结束: " + e.message);
+          } finally {
+            setConnected(null, "未连接");
+          }
+        })();
+      } catch (e) {
+        appendLog("[!] 串口连接失败: " + e.message);
+      }
+    });
+
+    document.getElementById("btnBle").addEventListener("click", async () => {
+      if (!("bluetooth" in navigator)) {
+        alert("当前浏览器不支持 Web Bluetooth API，请使用 Chrome 或 Edge。");
+        return;
+      }
+      try {
+        await disconnectAll();
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: "BW16-WiFi-Scan" }, { services: [NUS_SERVICE] }],
+          optionalServices: [NUS_SERVICE]
+        });
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          setConnected(null, "BLE 已断开");
+          appendLog("[!] BLE 连接已断开");
+        });
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(NUS_SERVICE);
+        bleRxChar = await service.getCharacteristic(NUS_RX);
+        const txChar = await service.getCharacteristic(NUS_TX);
+        await txChar.startNotifications();
+        txChar.addEventListener("characteristicvaluechanged", (ev) => {
+          handleIncomingChunk(new TextDecoder().decode(ev.target.value));
+        });
+        setConnected("ble", "BLE 已连接 (BW16-WiFi-Scan)");
+        appendLog("[*] BLE 已连接");
+      } catch (e) {
+        appendLog("[!] BLE 连接失败: " + e.message);
+      }
+    });
+
+    async function disconnectAll() {
+      try { if (serialReader) { await serialReader.cancel(); serialReader = null; } } catch (_) {}
+      try { if (serialWriter) { serialWriter.releaseLock(); serialWriter = null; } } catch (_) {}
+      try { if (serialPort) { await serialPort.close(); serialPort = null; } } catch (_) {}
+      try { if (bleDevice && bleDevice.gatt.connected) { bleDevice.gatt.disconnect(); } } catch (_) {}
+      bleDevice = null; bleRxChar = null; lineBuffer = "";
+      setConnected(null, "未连接");
+    }
+
+    document.getElementById("btnDisconnect").addEventListener("click", disconnectAll);
+    document.getElementById("btnScan").addEventListener("click", () => sendCommand("scan"));
+    document.getElementById("btnDeepScan").addEventListener("click", () => sendCommand("deepscan"));
+    document.getElementById("btnInfo").addEventListener("click", () => sendCommand("info"));
+    document.getElementById("btnStop").addEventListener("click", () => sendCommand("stop"));
+    document.querySelectorAll(".stop-btn").forEach(b => b.addEventListener("click", () => sendCommand("stop")));
+    document.getElementById("btnAuto").addEventListener("click", () => {
+      autoScanOn = !autoScanOn;
+      document.getElementById("btnAuto").textContent = autoScanOn ? "关闭自动扫描" : "开启自动扫描";
+      sendCommand(autoScanOn ? "auto on" : "auto off");
+    });
+
+    document.getElementById("btnSelectApply").addEventListener("click", () => {
+      if (selectedIndices.size === 0) return alert("请先点击 AP 卡片选择至少一个目标。");
+      sendCommand("select " + Array.from(selectedIndices).sort((a, b) => a - b).join(","));
+    });
+    document.getElementById("btnSelectClear").addEventListener("click", () => {
+      selectedIndices.clear();
+      renderAps();
+      sendCommand("select clear");
+    });
+
+    document.getElementById("btnMonStart").addEventListener("click", () => {
+      monStats.clear();
+      sendCommand("monitor " + document.getElementById("monScope").value);
+    });
+    document.getElementById("btnDetStart").addEventListener("click", () => {
+      sendCommand("detect " + document.getElementById("detScope").value);
+    });
+    document.getElementById("btnDetSummary").addEventListener("click", () => sendCommand("detect summary"));
+
+    async function ensureSelectedThenRun(cmd) {
+      if (selectedIndices.size > 0) {
+        await sendCommand("select " + Array.from(selectedIndices).sort((a, b) => a - b).join(","));
+      }
+      await sendCommand(cmd);
+    }
+
+    document.getElementById("btnDeauth").addEventListener("click", () => ensureSelectedThenRun("deauth start"));
+    document.getElementById("btnDisassoc").addEventListener("click", () => ensureSelectedThenRun("disassoc start"));
+    document.getElementById("btnInterfere").addEventListener("click", () => ensureSelectedThenRun("interfere start"));
+    document.getElementById("btnBbh").addEventListener("click", () => ensureSelectedThenRun("bbh start"));
+    document.getElementById("btnDos").addEventListener("click", () => ensureSelectedThenRun("dos start"));
+    document.getElementById("btnBeaconRand").addEventListener("click", () => sendCommand("beacon random"));
+    document.getElementById("btnBeaconClone").addEventListener("click", () => ensureSelectedThenRun("beacon clone"));
+    document.getElementById("btnBeaconCustom").addEventListener("click", () => {
+      const ssid = document.getElementById("customBeaconSsid").value.trim() || "BW16-Test-AP";
+      const ch = document.getElementById("customBeaconCh").value || "1";
+      sendCommand(`beacon custom ${ssid} ${ch}`);
+    });
+
+    document.getElementById("btnBleBeacon").addEventListener("click", () => {
+      const name = document.getElementById("bleBeaconName").value.trim() || "BW16-Beacon";
+      sendCommand(`ble beacon ${name}`);
+    });
+    document.getElementById("btnBleSpam").addEventListener("click", () => {
+      sendCommand("ble spam " + document.getElementById("bleSpamType").value);
+    });
+    document.getElementById("btnBleRestore").addEventListener("click", () => sendCommand("ble stop"));
+
+    document.getElementById("btnCapActive").addEventListener("click", () => ensureSelectedThenRun("capture start"));
+    document.getElementById("btnCapHigh").addEventListener("click", () => ensureSelectedThenRun("capture start high"));
+    document.getElementById("btnCapPassive").addEventListener("click", () => ensureSelectedThenRun("capture start passive"));
+    document.getElementById("btnCapDump").addEventListener("click", () => sendCommand("capture dump"));
+
+    document.getElementById("btnPortalStart").addEventListener("click", () => {
+      const style = document.getElementById("portalStyle").value || "1";
+      const ssid = document.getElementById("portalSsid").value.trim();
+      const ch = document.getElementById("portalCh").value || "1";
+      sendCommand(ssid ? `portal start ${style} ${ssid} ${ch}` : `portal start ${style}`);
+    });
+    document.getElementById("btnPortalPwd").addEventListener("click", () => sendCommand("portal passwords"));
+    document.getElementById("btnPortalStop").addEventListener("click", () => sendCommand("portal stop"));
+    document.getElementById("btnWebuiStart").addEventListener("click", () => sendCommand("webui start"));
+    document.getElementById("btnWebuiStop").addEventListener("click", () => sendCommand("webui stop"));
+
+    document.getElementById("btnSend").addEventListener("click", () => {
+      sendCommand(cmdInput.value);
+      cmdInput.value = "";
+    });
+    cmdInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        sendCommand(cmdInput.value);
+        cmdInput.value = "";
+      }
+    });
+    document.getElementById("btnClearLog").addEventListener("click", () => { logBox.textContent = ""; });
+
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentBandFilter = chip.dataset.band;
+        renderAps();
+      });
+    });
+
+    document.getElementById("btnMock").addEventListener("click", () => {
+      const sample = [
+        "[*] Scanning 2.4G/5G Wi-Fi...",
+        "----------------------------------------------------------------",
+        "Idx | Band | CH  | RSSI | Security  | BSSID             | SSID",
+        "----------------------------------------------------------------",
+        " 1  | 5G   | 149 |  -54 | WPA2-AES  | 44:F7:70:F1:4C:5B | Xiaomi_5316_5G",
+        " 2  | 5G   |  36 |  -64 | WPA2/WPA3 | 46:F7:70:C1:4C:5A | <Hidden>",
+        " 3  | 2.4G |  10 |  -72 | WPA2-AES  | 44:F7:70:F1:4C:5A | Xiaomi_5316",
+        " 4  | 2.4G |   6 |  -88 | OTHER     | 90:B6:7A:F9:39:68 | CU_kingdom",
+        "----------------------------------------------------------------",
+        "Total: 4 APs (2.4G: 2, 5G: 2), Shown: 4",
+        "[MON] CH=1 PKTS=42 MGMT=30 DATA=10 CTRL=2 DEAUTH=0",
+        "[MON] CH=6 PKTS=115 MGMT=45 DATA=64 CTRL=6 DEAUTH=2",
+        "[MON] CH=149 PKTS=78 MGMT=20 DATA=55 CTRL=3 DEAUTH=0",
+        "[DETECT] TYPE=DEAUTH CH=6 SRC=44:F7:70:F1:4C:5A DST=FF:FF:FF:FF:FF:FF BSSID=44:F7:70:F1:4C:5A REASON=6",
+        "[CAP] M1=1 M2=1 M3=0 M4=0 CLIENTS=2 COMPLETE=1",
+        "[BEACON] MODE=RANDOM CH=6 SSID=TestNet_A3F9 (+5/round)"
+      ].join("\r\n") + "\r\n";
+      handleIncomingChunk(sample);
+    });
+  </script>
+</body>
+</html>
