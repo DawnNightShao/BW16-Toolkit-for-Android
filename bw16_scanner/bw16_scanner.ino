@@ -465,7 +465,7 @@ void restoreBleUartAdv() {
     if (!g_bleAdvModified) return;
     BLE.configAdvert()->stopAdv();
     advData.clear();
-    advData.addFlags(GAP_ADTYPE_FLAGS_LIMITED | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED);
+    advData.addFlags(GAP_ADTYPE_FLAGS_GENERAL | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED);
     advData.addCompleteName(BLE_DEV_NAME);
     BLE.configAdvert()->setAdvData(advData);
     BLE.configAdvert()->startAdv();
@@ -489,7 +489,7 @@ void bleNotifCB(BLECharacteristic* chr, uint8_t connID, uint16_t cccd) {
 }
 
 void setupBleUart() {
-    advData.addFlags(GAP_ADTYPE_FLAGS_LIMITED | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED);
+    advData.addFlags(GAP_ADTYPE_FLAGS_GENERAL | GAP_ADTYPE_FLAGS_BREDR_NOT_SUPPORTED);
     advData.addCompleteName(BLE_DEV_NAME);
     scnData.addCompleteServices(BLEUUID(UART_SERVICE_UUID));
 

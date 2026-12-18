@@ -1,22 +1,37 @@
 package com.bw16.scanner
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.location.LocationManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.Settings
 import android.view.View
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.io.File
@@ -28,22 +43,77 @@ class MainActivity : AppCompatActivity() {
 
     private enum class ActiveTransport { NONE, BLE, USB }
 
+    // Header & Mode Switch
+    private lateinit var rootLayout: LinearLayout
+    private lateinit var btnModeSimple: MaterialButton
+    private lateinit var btnModePro: MaterialButton
+    private lateinit var btnGuide: MaterialButton
+
+    private lateinit var layoutSimpleTabs: LinearLayout
+    private lateinit var btnSimpleTabScan: MaterialButton
+    private lateinit var btnSimpleTabTools: MaterialButton
+    private lateinit var layoutSimpleScanTop: LinearLayout
+    private lateinit var layoutSimpleToolsScroll: ScrollView
+
+    private lateinit var layoutProTop: LinearLayout
+    private lateinit var layoutProBottom: LinearLayout
+    private lateinit var layoutSummaryRow: LinearLayout
+    private lateinit var rvAps: RecyclerView
+
+    // Status Box
     private lateinit var tvStatus: TextView
     private lateinit var tvTaskStatus: TextView
     private lateinit var tvCmdFeedback: TextView
     private lateinit var tvSummary: TextView
     private lateinit var tvLog: TextView
     private lateinit var tvToggleLog: TextView
-    private lateinit var tvClearTargets: TextView
     private lateinit var scrollLog: ScrollView
-    private lateinit var switchAuto: MaterialSwitch
-    private lateinit var chipGroupBand: ChipGroup
-    private lateinit var etCmd: EditText
 
+    // Simple Mode Views
+    private lateinit var sBtnBle: MaterialButton
+    private lateinit var sBtnUsb: MaterialButton
+    private lateinit var sBtnDisconnect: MaterialButton
+    private lateinit var sBtnStopAll: MaterialButton
+    private lateinit var sBtnScan: MaterialButton
+    private lateinit var sBtnDeepScan: MaterialButton
+    private lateinit var sTvClearTargets: TextView
+
+    private lateinit var cardDetect: MaterialCardView
+    private lateinit var cardMonitor: MaterialCardView
+    private lateinit var cardCapture: MaterialCardView
+    private lateinit var cardDeauth: MaterialCardView
+    private lateinit var cardPortal: MaterialCardView
+    private lateinit var cardBeacon: MaterialCardView
+    private lateinit var cardBle: MaterialCardView
+
+    private lateinit var sBtnDetect: MaterialButton
+    private lateinit var sBtnDetectStop: MaterialButton
+    private lateinit var sBtnMonitor: MaterialButton
+    private lateinit var sBtnMonitorStop: MaterialButton
+    private lateinit var sBtnCapture: MaterialButton
+    private lateinit var sBtnCapDump: MaterialButton
+    private lateinit var sBtnCaptureStop: MaterialButton
+    private lateinit var sBtnDeauth: MaterialButton
+    private lateinit var sBtnDeauthStop: MaterialButton
+    private lateinit var sBtnPortal: MaterialButton
+    private lateinit var sBtnPortalStop: MaterialButton
+    private lateinit var sBtnBeacon: MaterialButton
+    private lateinit var sBtnBeaconStop: MaterialButton
+    private lateinit var sTvBeaconLive: TextView
+    private lateinit var sBtnBleSpam: MaterialButton
+    private lateinit var sBtnBleStop: MaterialButton
+
+    // Pro Mode Views
     private lateinit var btnDisconnect: MaterialButton
     private lateinit var btnStop: MaterialButton
     private lateinit var btnScan: MaterialButton
     private lateinit var btnDeepScan: MaterialButton
+    private lateinit var switchAuto: MaterialSwitch
+    private lateinit var chipGroupBand: ChipGroup
+    private lateinit var tvClearTargets: TextView
+    private lateinit var etCmd: EditText
+    private lateinit var btnSendCmd: MaterialButton
+
     private lateinit var btnMonitor: MaterialButton
     private lateinit var btnDetect: MaterialButton
     private lateinit var btnDetectSummary: MaterialButton
@@ -60,15 +130,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnWebui: MaterialButton
     private lateinit var btnBleSpam: MaterialButton
     private lateinit var btnBleRestore: MaterialButton
-    private lateinit var btnSendCmd: MaterialButton
 
     private val allScannedAps = mutableListOf<WifiApItem>()
     private val pendingScanBuffer = mutableListOf<WifiApItem>()
     private val selectedIndices = linkedSetOf<Int>()
     private var activeTransport = ActiveTransport.NONE
     private var currentBandFilter = "ALL"
-    private var currentTaskLabel: String? = null
+    private var activeTaskKey: String? = null
+    private var activeTaskLabel: String? = null
     private var hasHandshakeData = false
+    private var isSimpleMode = true
+    private var simpleTabIndex = 0 // 0 = Scan/Connect, 1 = Tools
 
     private var pcapCollecting = false
     private val pcapHexFrames = mutableListOf<String>()
@@ -81,15 +153,88 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { grants ->
         if (grants.values.all { it }) {
-            connectBleInternal()
+            checkBluetoothEnabledAndPick()
         } else {
-            Toast.makeText(this, "需要蓝牙权限才能连接 BW16", Toast.LENGTH_SHORT).show()
+            val anyPermanentlyDenied = grants.keys.any { perm ->
+                !ActivityCompat.shouldShowRequestPermissionRationale(this, perm)
+            }
+            if (anyPermanentlyDenied) {
+                AlertDialog.Builder(this)
+                    .setTitle("需要蓝牙权限")
+                    .setMessage("请在系统应用设置中允许「附近设备 / 蓝牙」权限，以便扫描并连接 BW16。")
+                    .setPositiveButton("去设置") { _, _ ->
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", packageName, null)
+                            )
+                        )
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            } else {
+                Toast.makeText(this, "请授予蓝牙权限后重试", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private val enableBtLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (bleManager.isBluetoothEnabled()) {
+            showBleDevicePickerDialog()
+        } else {
+            Toast.makeText(this, "蓝牙未开启，无法扫描设备", Toast.LENGTH_SHORT).show()
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+
+        bindViews()
+        setupSystemInsets()
+        setupManagers()
+        setupListeners()
+        applyModeVisibility()
+        updateUiLocks()
+    }
+
+    private fun setupSystemInsets() {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = false
+        controller.isAppearanceLightNavigationBars = false
+
+        val basePad = (14 * resources.displayMetrics.density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(
+                basePad + bars.left,
+                basePad + bars.top,
+                basePad + bars.right,
+                basePad + bars.bottom
+            )
+            insets
+        }
+    }
+
+    private fun bindViews() {
+        rootLayout = findViewById(R.id.rootLayout)
+        btnModeSimple = findViewById(R.id.btnModeSimple)
+        btnModePro = findViewById(R.id.btnModePro)
+        btnGuide = findViewById(R.id.btnGuide)
+
+        layoutSimpleTabs = findViewById(R.id.layoutSimpleTabs)
+        btnSimpleTabScan = findViewById(R.id.btnSimpleTabScan)
+        btnSimpleTabTools = findViewById(R.id.btnSimpleTabTools)
+        layoutSimpleScanTop = findViewById(R.id.layoutSimpleScanTop)
+        layoutSimpleToolsScroll = findViewById(R.id.layoutSimpleToolsScroll)
+
+        layoutProTop = findViewById(R.id.layoutProTop)
+        layoutProBottom = findViewById(R.id.layoutProBottom)
+        layoutSummaryRow = findViewById(R.id.layoutSummaryRow)
+        rvAps = findViewById(R.id.rvAps)
 
         tvStatus = findViewById(R.id.tvStatus)
         tvTaskStatus = findViewById(R.id.tvTaskStatus)
@@ -97,16 +242,51 @@ class MainActivity : AppCompatActivity() {
         tvSummary = findViewById(R.id.tvSummary)
         tvLog = findViewById(R.id.tvLog)
         tvToggleLog = findViewById(R.id.tvToggleLog)
-        tvClearTargets = findViewById(R.id.tvClearTargets)
         scrollLog = findViewById(R.id.scrollLog)
-        switchAuto = findViewById(R.id.switchAuto)
-        chipGroupBand = findViewById(R.id.chipGroupBand)
-        etCmd = findViewById(R.id.etCmd)
+
+        sBtnBle = findViewById(R.id.sBtnBle)
+        sBtnUsb = findViewById(R.id.sBtnUsb)
+        sBtnDisconnect = findViewById(R.id.sBtnDisconnect)
+        sBtnStopAll = findViewById(R.id.sBtnStopAll)
+        sBtnScan = findViewById(R.id.sBtnScan)
+        sBtnDeepScan = findViewById(R.id.sBtnDeepScan)
+        sTvClearTargets = findViewById(R.id.sTvClearTargets)
+
+        cardDetect = findViewById(R.id.cardDetect)
+        cardMonitor = findViewById(R.id.cardMonitor)
+        cardCapture = findViewById(R.id.cardCapture)
+        cardDeauth = findViewById(R.id.cardDeauth)
+        cardPortal = findViewById(R.id.cardPortal)
+        cardBeacon = findViewById(R.id.cardBeacon)
+        cardBle = findViewById(R.id.cardBle)
+
+        sBtnDetect = findViewById(R.id.sBtnDetect)
+        sBtnDetectStop = findViewById(R.id.sBtnDetectStop)
+        sBtnMonitor = findViewById(R.id.sBtnMonitor)
+        sBtnMonitorStop = findViewById(R.id.sBtnMonitorStop)
+        sBtnCapture = findViewById(R.id.sBtnCapture)
+        sBtnCapDump = findViewById(R.id.sBtnCapDump)
+        sBtnCaptureStop = findViewById(R.id.sBtnCaptureStop)
+        sBtnDeauth = findViewById(R.id.sBtnDeauth)
+        sBtnDeauthStop = findViewById(R.id.sBtnDeauthStop)
+        sBtnPortal = findViewById(R.id.sBtnPortal)
+        sBtnPortalStop = findViewById(R.id.sBtnPortalStop)
+        sBtnBeacon = findViewById(R.id.sBtnBeacon)
+        sBtnBeaconStop = findViewById(R.id.sBtnBeaconStop)
+        sTvBeaconLive = findViewById(R.id.sTvBeaconLive)
+        sBtnBleSpam = findViewById(R.id.sBtnBleSpam)
+        sBtnBleStop = findViewById(R.id.sBtnBleStop)
 
         btnDisconnect = findViewById(R.id.btnDisconnect)
         btnStop = findViewById(R.id.btnStop)
         btnScan = findViewById(R.id.btnScan)
         btnDeepScan = findViewById(R.id.btnDeepScan)
+        switchAuto = findViewById(R.id.switchAuto)
+        chipGroupBand = findViewById(R.id.chipGroupBand)
+        tvClearTargets = findViewById(R.id.tvClearTargets)
+        etCmd = findViewById(R.id.etCmd)
+        btnSendCmd = findViewById(R.id.btnSendCmd)
+
         btnMonitor = findViewById(R.id.btnMonitor)
         btnDetect = findViewById(R.id.btnDetect)
         btnDetectSummary = findViewById(R.id.btnDetectSummary)
@@ -123,7 +303,6 @@ class MainActivity : AppCompatActivity() {
         btnWebui = findViewById(R.id.btnWebui)
         btnBleSpam = findViewById(R.id.btnBleSpam)
         btnBleRestore = findViewById(R.id.btnBleRestore)
-        btnSendCmd = findViewById(R.id.btnSendCmd)
 
         adapter = WifiApAdapter { ap ->
             if (selectedIndices.contains(ap.index)) {
@@ -134,10 +313,11 @@ class MainActivity : AppCompatActivity() {
             applyFilter()
         }
 
-        val rvAps = findViewById<RecyclerView>(R.id.rvAps)
         rvAps.layoutManager = LinearLayoutManager(this)
         rvAps.adapter = adapter
+    }
 
+    private fun setupManagers() {
         bleManager = BleUartManager(
             context = this,
             onStatusChanged = { connected, msg ->
@@ -145,11 +325,11 @@ class MainActivity : AppCompatActivity() {
                     tvStatus.text = "状态：$msg"
                     if (!connected && activeTransport == ActiveTransport.BLE) {
                         activeTransport = ActiveTransport.NONE
-                        currentTaskLabel = null
+                        setActiveTask(null, null)
                         hasHandshakeData = false
                     } else if (connected) {
                         activeTransport = ActiveTransport.BLE
-                        setFeedback("已连接 BLE，可点击快速扫描", "#66BB6A")
+                        setFeedback("已连接 BLE！请点击「快速扫 Wi-Fi」", "#66BB6A")
                     }
                     updateUiLocks()
                 }
@@ -164,11 +344,11 @@ class MainActivity : AppCompatActivity() {
                     tvStatus.text = "状态：$msg"
                     if (!connected && activeTransport == ActiveTransport.USB) {
                         activeTransport = ActiveTransport.NONE
-                        currentTaskLabel = null
+                        setActiveTask(null, null)
                         hasHandshakeData = false
                     } else if (connected) {
                         activeTransport = ActiveTransport.USB
-                        setFeedback("已连接 USB 串口，可点击快速扫描", "#66BB6A")
+                        setFeedback("已连接 USB 串口！请点击「快速扫 Wi-Fi」", "#66BB6A")
                     }
                     updateUiLocks()
                 }
@@ -176,16 +356,46 @@ class MainActivity : AppCompatActivity() {
             onLineReceived = ::handleIncomingLine
         )
         usbManager.register()
+    }
 
-        findViewById<MaterialButton>(R.id.btnBle).setOnClickListener { ensureBlePermissionsAndConnect() }
-        findViewById<MaterialButton>(R.id.btnUsb).setOnClickListener {
-            if (bleManager.isConnected) bleManager.disconnect()
-            activeTransport = ActiveTransport.USB
-            usbManager.connect()
-        }
+    private fun setupListeners() {
+        btnModeSimple.setOnClickListener { isSimpleMode = true; applyModeVisibility() }
+        btnModePro.setOnClickListener { isSimpleMode = false; applyModeVisibility() }
+        btnGuide.setOnClickListener { showGuideDialog() }
+
+        btnSimpleTabScan.setOnClickListener { simpleTabIndex = 0; applyModeVisibility() }
+        btnSimpleTabTools.setOnClickListener { simpleTabIndex = 1; applyModeVisibility() }
+
+        // Simple Mode Controls
+        sBtnBle.setOnClickListener { ensureBlePermissionsAndPickDevice() }
+        sBtnUsb.setOnClickListener { connectUsb() }
+        sBtnDisconnect.setOnClickListener { disconnectAll() }
+        sBtnStopAll.setOnClickListener { sendCmd("stop") }
+        sBtnScan.setOnClickListener { sendCmd("scan") }
+        sBtnDeepScan.setOnClickListener { sendCmd("deepscan") }
+        sTvClearTargets.setOnClickListener { clearTargets() }
+
+        sBtnDetect.setOnClickListener { sendCmd("detect all") }
+        sBtnDetectStop.setOnClickListener { sendCmd("stop") }
+        sBtnMonitor.setOnClickListener { sendCmd("monitor all") }
+        sBtnMonitorStop.setOnClickListener { sendCmd("stop") }
+        sBtnCapture.setOnClickListener { sendSelectedThen("capture start") }
+        sBtnCapDump.setOnClickListener { sendCmd("capture dump") }
+        sBtnCaptureStop.setOnClickListener { sendCmd("stop") }
+        sBtnDeauth.setOnClickListener { sendSelectedThen("deauth start") }
+        sBtnDeauthStop.setOnClickListener { sendCmd("stop") }
+        sBtnPortal.setOnClickListener { sendCmd("portal start 1") }
+        sBtnPortalStop.setOnClickListener { sendCmd("stop") }
+        sBtnBeacon.setOnClickListener { sendCmd("beacon random") }
+        sBtnBeaconStop.setOnClickListener { sendCmd("stop") }
+        sBtnBleSpam.setOnClickListener { sendCmd("ble spam all") }
+        sBtnBleStop.setOnClickListener { sendCmd("ble stop") }
+
+        // Pro Mode Controls
+        findViewById<MaterialButton>(R.id.btnBle).setOnClickListener { ensureBlePermissionsAndPickDevice() }
+        findViewById<MaterialButton>(R.id.btnUsb).setOnClickListener { connectUsb() }
         btnDisconnect.setOnClickListener { disconnectAll() }
         btnStop.setOnClickListener { sendCmd("stop") }
-
         btnScan.setOnClickListener { sendCmd("scan") }
         btnDeepScan.setOnClickListener { sendCmd("deepscan") }
         switchAuto.setOnCheckedChangeListener { _, isChecked ->
@@ -197,13 +407,11 @@ class MainActivity : AppCompatActivity() {
         btnDetectSummary.setOnClickListener { sendCmd("detect summary") }
         btnCapture.setOnClickListener { sendSelectedThen("capture start") }
         btnCapDump.setOnClickListener { sendCmd("capture dump") }
-
         btnDeauth.setOnClickListener { sendSelectedThen("deauth start") }
         btnDisassoc.setOnClickListener { sendSelectedThen("disassoc start") }
         btnInterfere.setOnClickListener { sendSelectedThen("interfere start") }
         btnBbh.setOnClickListener { sendSelectedThen("bbh start") }
         btnDos.setOnClickListener { sendSelectedThen("dos start") }
-
         btnBeaconRand.setOnClickListener { sendCmd("beacon random") }
         btnBeaconClone.setOnClickListener { sendSelectedThen("beacon clone") }
         btnPortal.setOnClickListener { sendCmd("portal start 1") }
@@ -218,12 +426,7 @@ class MainActivity : AppCompatActivity() {
                 etCmd.setText("")
             }
         }
-
-        tvClearTargets.setOnClickListener {
-            selectedIndices.clear()
-            applyFilter()
-            if (activeTransport != ActiveTransport.NONE) sendCmd("select clear")
-        }
+        tvClearTargets.setOnClickListener { clearTargets() }
 
         chipGroupBand.setOnCheckedStateChangeListener { _, checkedIds ->
             val id = checkedIds.firstOrNull()
@@ -238,10 +441,36 @@ class MainActivity : AppCompatActivity() {
         tvToggleLog.setOnClickListener {
             val show = scrollLog.visibility != View.VISIBLE
             scrollLog.visibility = if (show) View.VISIBLE else View.GONE
-            tvToggleLog.text = if (show) "隐藏原始日志" else "显示原始日志"
+            tvToggleLog.text = if (show) "隐藏日志" else "显示日志"
         }
+    }
 
-        updateUiLocks()
+    private fun applyModeVisibility() {
+        btnModeSimple.setBackgroundColor(Color.parseColor(if (isSimpleMode) "#3B82F6" else "#1E293B"))
+        btnModePro.setBackgroundColor(Color.parseColor(if (!isSimpleMode) "#3B82F6" else "#1E293B"))
+
+        if (isSimpleMode) {
+            layoutSimpleTabs.visibility = View.VISIBLE
+            layoutProTop.visibility = View.GONE
+            layoutProBottom.visibility = View.GONE
+
+            val showScan = (simpleTabIndex == 0)
+            layoutSimpleScanTop.visibility = if (showScan) View.VISIBLE else View.GONE
+            layoutSummaryRow.visibility = if (showScan) View.VISIBLE else View.GONE
+            rvAps.visibility = if (showScan) View.VISIBLE else View.GONE
+            layoutSimpleToolsScroll.visibility = if (showScan) View.GONE else View.VISIBLE
+
+            btnSimpleTabScan.setBackgroundColor(Color.parseColor(if (showScan) "#2563EB" else "#1E293B"))
+            btnSimpleTabTools.setBackgroundColor(Color.parseColor(if (!showScan) "#2563EB" else "#1E293B"))
+        } else {
+            layoutSimpleTabs.visibility = View.GONE
+            layoutSimpleScanTop.visibility = View.GONE
+            layoutSimpleToolsScroll.visibility = View.GONE
+            layoutProTop.visibility = View.VISIBLE
+            layoutProBottom.visibility = View.VISIBLE
+            layoutSummaryRow.visibility = View.VISIBLE
+            rvAps.visibility = View.VISIBLE
+        }
     }
 
     override fun onDestroy() {
@@ -250,11 +479,72 @@ class MainActivity : AppCompatActivity() {
         usbManager.unregister()
     }
 
+    private fun connectUsb() {
+        if (bleManager.isConnected) bleManager.disconnect()
+        activeTransport = ActiveTransport.USB
+        usbManager.connect()
+    }
+
+    private fun clearTargets() {
+        selectedIndices.clear()
+        applyFilter()
+        if (activeTransport != ActiveTransport.NONE) sendCmd("select clear")
+    }
+
+    private fun setActiveTask(taskKey: String?, label: String?) {
+        activeTaskKey = taskKey
+        activeTaskLabel = label
+
+        val cardMap = mapOf(
+            "detect" to cardDetect,
+            "monitor" to cardMonitor,
+            "capture" to cardCapture,
+            "deauth" to cardDeauth,
+            "portal" to cardPortal,
+            "beacon" to cardBeacon,
+            "ble" to cardBle
+        )
+        cardMap.forEach { (key, card) ->
+            val running = (taskKey == key)
+            card.strokeColor = Color.parseColor(if (running) "#22C55E" else "#334155")
+            card.strokeWidth = if (running) 4 else 2
+        }
+
+        if (taskKey != "beacon") {
+            sTvBeaconLive.visibility = View.GONE
+            sTvBeaconLive.text = ""
+        }
+        updateUiLocks()
+    }
+
     private fun updateUiLocks() {
         val isConn = activeTransport != ActiveTransport.NONE
         val hasTarget = isConn && selectedIndices.isNotEmpty()
-        val isRunning = isConn && currentTaskLabel != null
+        val isRunning = isConn && activeTaskKey != null
 
+        // Simple Mode Locks
+        sBtnDisconnect.isEnabled = isConn
+        sBtnScan.isEnabled = isConn
+        sBtnDeepScan.isEnabled = isConn
+        sBtnDetect.isEnabled = isConn
+        sBtnMonitor.isEnabled = isConn
+        sBtnPortal.isEnabled = isConn
+        sBtnBeacon.isEnabled = isConn
+        sBtnBleSpam.isEnabled = isConn
+        sBtnCapture.isEnabled = hasTarget
+        sBtnDeauth.isEnabled = hasTarget
+        sBtnCapDump.isEnabled = isConn && hasHandshakeData
+        sBtnStopAll.isEnabled = isRunning
+
+        sBtnDetectStop.isEnabled = isConn && activeTaskKey == "detect"
+        sBtnMonitorStop.isEnabled = isConn && activeTaskKey == "monitor"
+        sBtnCaptureStop.isEnabled = isConn && activeTaskKey == "capture"
+        sBtnDeauthStop.isEnabled = isConn && activeTaskKey == "deauth"
+        sBtnPortalStop.isEnabled = isConn && activeTaskKey == "portal"
+        sBtnBeaconStop.isEnabled = isConn && activeTaskKey == "beacon"
+        sBtnBleStop.isEnabled = isConn && activeTaskKey == "ble"
+
+        // Pro Mode Locks
         btnDisconnect.isEnabled = isConn
         btnScan.isEnabled = isConn
         btnDeepScan.isEnabled = isConn
@@ -269,7 +559,6 @@ class MainActivity : AppCompatActivity() {
         btnBleRestore.isEnabled = isConn
         btnSendCmd.isEnabled = isConn
 
-        // Target-dependent locks
         btnCapture.isEnabled = hasTarget
         btnDeauth.isEnabled = hasTarget
         btnDisassoc.isEnabled = hasTarget
@@ -278,11 +567,10 @@ class MainActivity : AppCompatActivity() {
         btnDos.isEnabled = hasTarget
         btnBeaconClone.isEnabled = hasTarget
 
-        // Running & PCAP locks
         btnStop.isEnabled = isRunning
         btnCapDump.isEnabled = isConn && hasHandshakeData
 
-        val taskStr = currentTaskLabel ?: "空闲 (IDLE)"
+        val taskStr = activeTaskLabel ?: "空闲 (IDLE)"
         tvTaskStatus.text = "任务：$taskStr  |  已选目标：${selectedIndices.size} 个"
     }
 
@@ -291,9 +579,14 @@ class MainActivity : AppCompatActivity() {
         tvCmdFeedback.setTextColor(Color.parseColor(colorHex))
     }
 
-    private fun ensureBlePermissionsAndConnect() {
+    private fun ensureBlePermissionsAndPickDevice() {
+        // Android 12+ uses BLUETOOTH_SCAN (neverForLocation) + BLUETOOTH_CONNECT without location permission.
+        // Android <= 11 requires ACCESS_FINE_LOCATION for BLE scan results.
         val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT
+            )
         } else {
             arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
@@ -301,27 +594,123 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
         if (missing.isEmpty()) {
-            connectBleInternal()
+            checkBluetoothEnabledAndPick()
         } else {
             blePermissionLauncher.launch(missing.toTypedArray())
         }
     }
 
-    private fun connectBleInternal() {
-        if (usbManager.isConnected) usbManager.disconnect()
-        activeTransport = ActiveTransport.BLE
-        bleManager.startConnect()
+    @SuppressLint("MissingPermission")
+    private fun checkBluetoothEnabledAndPick() {
+        if (!bleManager.isBluetoothEnabled()) {
+            enableBtLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isLocationEnabled()) {
+            Toast.makeText(this, "Android 11 及以下请先开启定位/GPS 开关", Toast.LENGTH_LONG).show()
+        }
+        showBleDevicePickerDialog()
+    }
+
+    private fun isLocationEnabled(): Boolean {
+        val lm = getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return true
+        return lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+            lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }
+
+    private fun showBleDevicePickerDialog() {
+        val foundMap = linkedMapOf<String, ScannedBleDevice>()
+        val displayList = mutableListOf("正在搜索 BW16 设备...\n（请确认 BW16 已上电且已按 RST 启动）")
+        val orderedDevices = mutableListOf<ScannedBleDevice>()
+        val listAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, displayList)
+
+        fun startBleScan() {
+            foundMap.clear()
+            orderedDevices.clear()
+            displayList.clear()
+            displayList.add("正在搜索 BW16 设备...\n（请确认 BW16 已上电且已按 RST 启动）")
+            listAdapter.notifyDataSetChanged()
+
+            bleManager.startScanForDevices(
+                onDeviceFound = { item ->
+                    if (!item.isTarget) return@startScanForDevices
+                    foundMap[item.address] = item
+                    val sorted = foundMap.values.sortedByDescending { it.rssi }
+                    orderedDevices.clear()
+                    orderedDevices.addAll(sorted)
+                    displayList.clear()
+                    sorted.forEach { dev ->
+                        displayList.add("${dev.name}\n${dev.address}   (${dev.rssi} dBm)")
+                    }
+                    listAdapter.notifyDataSetChanged()
+                },
+                onScanError = { err ->
+                    Toast.makeText(this, err, Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("连接 BW16 蓝牙设备")
+            .setAdapter(listAdapter) { d, which ->
+                if (which in orderedDevices.indices) {
+                    val picked = orderedDevices[which]
+                    if (usbManager.isConnected) usbManager.disconnect()
+                    activeTransport = ActiveTransport.BLE
+                    bleManager.connectToDevice(picked.device, picked.name)
+                    d.dismiss()
+                }
+            }
+            .setNeutralButton("重新扫描", null)
+            .setNegativeButton("取消") { d, _ ->
+                bleManager.stopScan()
+                d.dismiss()
+            }
+            .setOnDismissListener {
+                bleManager.stopScan()
+            }
+            .create()
+
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                startBleScan()
+            }
+        }
+        dialog.show()
+        startBleScan()
+    }
+
+    private fun showGuideDialog() {
+        val guideText = """
+            【简单模式操作流程】
+            1. 「1. 连接与选热点」页：点击「扫蓝牙连接」，从列表中选择 ★ [BW16] BW16-WiFi-Scan（或用 USB OTG 线连接）。
+            2. 点击「快速扫 Wi-Fi」或「深度扫描」，点击列表卡片选中目标路由器（可多选，再点一次取消）。
+            3. 切换到「2. 无线工具箱」页，上下滑动选择功能卡片开启；每张卡片都有独立「停止」按钮，顶部「停止任务」可随时中止。
+
+            【专业模式与常用指令】
+            • scan / deepscan：快速扫描 / 逐信道深度扫描
+            • monitor all / detect all：信道拥堵监视 / 断网帧检测
+            • capture start / capture dump：抓取握手包 / 导出 .pcap
+            • portal start [1-3]：开启 3 套样式的认证门户测试
+            • webui start：开启 BW16-WebUI (密码 1234567890)
+            • ble spam all / ble stop：BLE 广播测试与恢复
+        """.trimIndent()
+
+        AlertDialog.Builder(this)
+            .setTitle("使用教程与指令速查")
+            .setMessage(guideText)
+            .setPositiveButton("知道了", null)
+            .show()
     }
 
     private fun disconnectAll() {
         bleManager.disconnect()
         usbManager.disconnect()
         activeTransport = ActiveTransport.NONE
-        currentTaskLabel = null
         hasHandshakeData = false
+        setActiveTask(null, null)
         tvStatus.text = "状态：未连接"
         setFeedback("已断开连接", "#94A3B8")
-        updateUiLocks()
     }
 
     private fun sendSelectedThen(cmd: String) {
@@ -352,10 +741,9 @@ class MainActivity : AppCompatActivity() {
 
         if (line.startsWith("[*] Scanning")) {
             pendingScanBuffer.clear()
-            currentTaskLabel = "扫描中"
+            setActiveTask("scan", "扫描中")
             tvSummary.text = "正在扫描 2.4G / 5G 热点..."
             setFeedback("正在扫描周边 2.4G / 5G 热点...", "#66BB6A")
-            updateUiLocks()
             return
         }
 
@@ -369,41 +757,42 @@ class MainActivity : AppCompatActivity() {
             allScannedAps.clear()
             allScannedAps.addAll(pendingScanBuffer)
             selectedIndices.clear()
-            currentTaskLabel = null
+            setActiveTask(null, null)
             applyFilter()
             setFeedback("扫描完成：$line", "#66BB6A")
             return
         }
 
         if (line.startsWith("[MON] ")) {
-            currentTaskLabel = "信道监视中"
+            setActiveTask("monitor", "信道监视中")
             setFeedback(line, "#93C5FD")
-            updateUiLocks()
             return
         }
 
         if (line.startsWith("[DETECT] ")) {
-            currentTaskLabel = "攻击帧检测中"
+            setActiveTask("detect", "攻击帧检测中")
             setFeedback("告警：$line", "#EF5350")
-            updateUiLocks()
             return
         }
 
         if (line.startsWith("[BEACON] ")) {
-            currentTaskLabel = "信标广播中"
-            setFeedback(line, "#66BB6A")
-            updateUiLocks()
+            setActiveTask("beacon", "假热点广播中")
+            val ch = Regex("CH=(\\d+)").find(line)?.groupValues?.get(1) ?: "?"
+            val ssid = Regex("SSID=([^\\s]+)").find(line)?.groupValues?.get(1) ?: ""
+            sTvBeaconLive.visibility = View.VISIBLE
+            sTvBeaconLive.text = "当前：$ssid (CH $ch)"
+            setFeedback("假热点广播中：$ssid (CH $ch)", "#66BB6A")
             return
         }
 
         if (line.startsWith("[CAP] ")) {
-            currentTaskLabel = "握手包抓取中"
+            setActiveTask("capture", "握手包抓取中")
             val m1 = line.contains("M1=1")
             val m2 = line.contains("M2=1")
             val m3 = line.contains("M3=1")
             val m4 = line.contains("M4=1")
             hasHandshakeData = m1 || m2 || m3 || m4
-            setFeedback(if (m1 && m2) "已捕获 M1+M2！可点击导出 PCAP" else line, "#66BB6A")
+            setFeedback(if (m1 && m2) "已捕获 M1+M2！可点击导出 .pcap" else line, "#66BB6A")
             updateUiLocks()
             return
         }
@@ -442,22 +831,21 @@ class MainActivity : AppCompatActivity() {
             when {
                 msg.contains("Stopped mode") || msg.contains("Already IDLE") ||
                 msg.contains("Web server stopped") || msg.contains("BLE UART advertisement restored") -> {
-                    currentTaskLabel = null
+                    setActiveTask(null, null)
                 }
-                msg.contains("Monitor started") -> currentTaskLabel = "信道监视中"
-                msg.contains("detector started") -> currentTaskLabel = "攻击帧检测中"
-                msg.contains("Deauth test started") -> currentTaskLabel = "Deauth 测试中"
-                msg.contains("Disassoc test started") -> currentTaskLabel = "Disassoc 测试中"
-                msg.contains("Beacon") && msg.contains("started") -> currentTaskLabel = "信标广播中"
-                msg.contains("Channel Interference started") -> currentTaskLabel = "信道干扰中"
-                msg.contains("Broadcast Blackhole") -> currentTaskLabel = "广播黑洞中"
-                msg.contains("flood test started") -> currentTaskLabel = "AP 洪水中"
-                msg.contains("Handshake capture started") -> currentTaskLabel = "握手包抓取中"
-                msg.contains("Portal AP started") -> currentTaskLabel = "Portal 门户运行中"
-                msg.contains("WebUI AP started") -> currentTaskLabel = "WebUI 运行中"
-                msg.contains("BLE advertisement test started") -> currentTaskLabel = "BLE 广播中"
+                msg.contains("Monitor started") -> setActiveTask("monitor", "信道监视中")
+                msg.contains("detector started") -> setActiveTask("detect", "攻击帧检测中")
+                msg.contains("Deauth test started") -> setActiveTask("deauth", "Deauth 测试中")
+                msg.contains("Disassoc test started") -> setActiveTask("deauth", "Disassoc 测试中")
+                msg.contains("Beacon") && msg.contains("started") -> setActiveTask("beacon", "假热点广播中")
+                msg.contains("Channel Interference started") -> setActiveTask("interfere", "信道干扰中")
+                msg.contains("Broadcast Blackhole") -> setActiveTask("bbh", "广播黑洞中")
+                msg.contains("flood test started") -> setActiveTask("dos", "AP 洪水中")
+                msg.contains("Handshake capture started") -> setActiveTask("capture", "握手包抓取中")
+                msg.contains("Portal AP started") -> setActiveTask("portal", "Portal 门户运行中")
+                msg.contains("WebUI AP started") -> setActiveTask("portal", "WebUI 运行中")
+                msg.contains("BLE advertisement test started") -> setActiveTask("ble", "BLE 广播中")
             }
-            updateUiLocks()
         }
     }
 
@@ -477,7 +865,7 @@ class MainActivity : AppCompatActivity() {
                 gh.putInt(0)
                 gh.putInt(0)
                 gh.putInt(65535)
-                gh.putInt(105) // IEEE 802.11
+                gh.putInt(105)
                 fos.write(gh.array())
 
                 val nowSec = (System.currentTimeMillis() / 1000L).toInt()

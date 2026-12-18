@@ -86,12 +86,15 @@ class UsbSerialManager(
         val driver = drivers[0]
         val device = driver.device
         if (!usbManager.hasPermission(device)) {
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.FLAG_MUTABLE
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PendingIntent.FLAG_IMMUTABLE
             } else {
                 0
             }
-            val pi = PendingIntent.getBroadcast(context, 0, Intent(ACTION_USB_PERMISSION), flags)
+            val permIntent = Intent(ACTION_USB_PERMISSION).setPackage(context.packageName)
+            val pi = PendingIntent.getBroadcast(context, 0, permIntent, flags)
             usbManager.requestPermission(device, pi)
             postStatus(false, "请在弹窗中允许 USB 访问...")
             return

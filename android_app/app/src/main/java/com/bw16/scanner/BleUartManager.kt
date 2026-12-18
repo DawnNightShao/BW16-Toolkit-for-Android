@@ -11,6 +11,14 @@ import android.os.Handler
 import android.os.Looper
 import java.util.UUID
 
+data class ScannedBleDevice(
+    val device: BluetoothDevice,
+    val name: String,
+    val address: String,
+    val rssi: Int,
+    val isTarget: Boolean
+)
+
 @SuppressLint("MissingPermission")
 class BleUartManager(
     private val context: Context,
@@ -31,26 +39,37 @@ class BleUartManager(
     private var gatt: BluetoothGatt? = null
     private var rxChar: BluetoothGattCharacteristic? = null
     private var scanning = false
+    private var connectedName: String = TARGET_NAME
     private val lineBuffer = StringBuilder()
+
+    private var deviceFoundCallback: ((ScannedBleDevice) -> Unit)? = null
+    private var scanErrorCallback: ((String) -> Unit)? = null
 
     val isConnected: Boolean
         get() = gatt != null && rxChar != null
 
+    fun isBluetoothEnabled(): Boolean = btAdapter?.isEnabled == true
+
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val device = result.device ?: return
-            val name = device.name ?: result.scanRecord?.deviceName ?: ""
+            val rawName = device.name ?: result.scanRecord?.deviceName ?: ""
+            val displayName = rawName.ifBlank { "<未命名 BLE 设备>" }
             val hasService = result.scanRecord?.serviceUuids?.any { it.uuid == UART_SERVICE_UUID } == true
-            if (name == TARGET_NAME || hasService) {
-                stopScan()
-                postStatus(false, "已找到 $name，正在连接...")
-                gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
-            }
+            val isTarget = (rawName.contains("BW16", ignoreCase = true) || hasService)
+            val item = ScannedBleDevice(
+                device = device,
+                name = displayName,
+                address = device.address ?: "",
+                rssi = result.rssi,
+                isTarget = isTarget
+            )
+            mainHandler.post { deviceFoundCallback?.invoke(item) }
         }
 
         override fun onScanFailed(errorCode: Int) {
             scanning = false
-            postStatus(false, "BLE 扫描失败 (code=$errorCode)")
+            mainHandler.post { scanErrorCallback?.invoke("BLE 扫描失败 (code=$errorCode)") }
         }
     }
 
@@ -94,13 +113,13 @@ class BleUartManager(
                     gatt.writeDescriptor(descriptor)
                 }
             } else {
-                postStatus(true, "BLE 已就绪 ($TARGET_NAME)")
+                postStatus(true, "BLE 已就绪 ($connectedName)")
             }
         }
 
         override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             if (status == BluetoothGatt.GATT_SUCCESS) {
-                postStatus(true, "BLE 已连接 ($TARGET_NAME)")
+                postStatus(true, "BLE 已连接 ($connectedName)")
             } else {
                 postStatus(false, "开启 BLE 通知失败")
             }
@@ -135,39 +154,45 @@ class BleUartManager(
         }
     }
 
-    fun startConnect() {
+    fun startScanForDevices(
+        onDeviceFound: (ScannedBleDevice) -> Unit,
+        onScanError: (String) -> Unit
+    ) {
         val adapter = btAdapter
         if (adapter == null || !adapter.isEnabled) {
-            postStatus(false, "请先打开手机蓝牙")
+            onScanError("请先打开手机蓝牙")
             return
         }
-        disconnect()
+        stopScan()
         val scanner = adapter.bluetoothLeScanner
         if (scanner == null) {
-            postStatus(false, "BLE 扫描器不可用")
+            onScanError("BLE 扫描器不可用")
             return
         }
+        deviceFoundCallback = onDeviceFound
+        scanErrorCallback = onScanError
         scanning = true
-        postStatus(false, "正在搜索 $TARGET_NAME ...")
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
         scanner.startScan(null, settings, scanCallback)
-
-        mainHandler.postDelayed({
-            if (scanning) {
-                stopScan()
-                if (!isConnected) {
-                    postStatus(false, "未搜索到 $TARGET_NAME")
-                }
-            }
-        }, 12000)
     }
 
-    private fun stopScan() {
+    fun stopScan() {
         if (!scanning) return
         scanning = false
-        btAdapter?.bluetoothLeScanner?.stopScan(scanCallback)
+        try {
+            btAdapter?.bluetoothLeScanner?.stopScan(scanCallback)
+        } catch (_: Exception) {
+        }
+    }
+
+    fun connectToDevice(device: BluetoothDevice, displayName: String) {
+        stopScan()
+        cleanupGatt()
+        connectedName = displayName
+        postStatus(false, "正在连接 $displayName ...")
+        gatt = device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
     }
 
     fun sendCommand(cmd: String): Boolean {
