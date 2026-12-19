@@ -495,15 +495,15 @@ class MainActivity : AppCompatActivity() {
             else -> "BW16 · 无线工具箱"
         }
 
-        drawerBtnSimple.setBackgroundColor(Color.parseColor(if (isSimpleMode) "#EBECEF" else "#FFFFFF"))
-        drawerBtnSimple.setTextColor(Color.parseColor(if (isSimpleMode) "#111827" else "#4B5563"))
-        drawerBtnPro.setBackgroundColor(Color.parseColor(if (!isSimpleMode) "#EBECEF" else "#FFFFFF"))
-        drawerBtnPro.setTextColor(Color.parseColor(if (!isSimpleMode) "#111827" else "#4B5563"))
+        drawerBtnSimple.setBackgroundColor(Color.parseColor(if (isSimpleMode) "#ECF0FF" else "#FFFFFF"))
+        drawerBtnSimple.setTextColor(Color.parseColor(if (isSimpleMode) "#183055" else "#525866"))
+        drawerBtnPro.setBackgroundColor(Color.parseColor(if (!isSimpleMode) "#ECF0FF" else "#FFFFFF"))
+        drawerBtnPro.setTextColor(Color.parseColor(if (!isSimpleMode) "#183055" else "#525866"))
 
-        drawerBtnScanTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && showScan) "#EBECEF" else "#FFFFFF"))
-        drawerBtnScanTab.setTextColor(Color.parseColor(if (isSimpleMode && showScan) "#111827" else "#4B5563"))
-        drawerBtnToolsTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && !showScan) "#EBECEF" else "#FFFFFF"))
-        drawerBtnToolsTab.setTextColor(Color.parseColor(if (isSimpleMode && !showScan) "#111827" else "#4B5563"))
+        drawerBtnScanTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && showScan) "#ECF0FF" else "#FFFFFF"))
+        drawerBtnScanTab.setTextColor(Color.parseColor(if (isSimpleMode && showScan) "#183055" else "#525866"))
+        drawerBtnToolsTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && !showScan) "#ECF0FF" else "#FFFFFF"))
+        drawerBtnToolsTab.setTextColor(Color.parseColor(if (isSimpleMode && !showScan) "#183055" else "#525866"))
 
         if (isSimpleMode) {
             layoutProTop.visibility = View.GONE
@@ -557,7 +557,7 @@ class MainActivity : AppCompatActivity() {
         cardMap.forEach { (key, card) ->
             val running = (taskKey == key)
             card.setCardBackgroundColor(Color.parseColor(if (running) "#F0FDF4" else "#FFFFFF"))
-            card.strokeColor = Color.parseColor(if (running) "#16A34A" else "#E5E7EB")
+            card.strokeColor = Color.parseColor(if (running) "#16A34A" else "#E2E6EE")
             card.strokeWidth = if (running) 4 else 2
         }
 
@@ -626,7 +626,7 @@ class MainActivity : AppCompatActivity() {
         tvTaskStatus.text = "任务：$taskStr  |  已选目标：${selectedIndices.size} 个"
     }
 
-    private fun setFeedback(msg: String, colorHex: String = "#2563EB") {
+    private fun setFeedback(msg: String, colorHex: String = "#004E9F") {
         tvCmdFeedback.text = msg
         tvCmdFeedback.setTextColor(Color.parseColor(colorHex))
     }
@@ -761,7 +761,7 @@ class MainActivity : AppCompatActivity() {
         setActiveTask(null, null)
         tvStatus.text = "状态：未连接"
         drawerTvConn.text = "BW16-Kit：未连接"
-        setFeedback("已断开连接", "#6B7280")
+        setFeedback("已断开连接", "#525866")
     }
 
     private fun sendSelectedThen(cmd: String) {
@@ -783,7 +783,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "请先连接蓝牙 BLE 或 USB 串口", Toast.LENGTH_SHORT).show()
         } else {
             appendLog("> $cmd")
-            setFeedback("已发送：$cmd ...", "#2563EB")
+            setFeedback("已发送：$cmd ...", "#004E9F")
         }
     }
 
@@ -816,13 +816,13 @@ class MainActivity : AppCompatActivity() {
 
         if (line.startsWith("[MON] ")) {
             setActiveTask("monitor", "信道监视中")
-            setFeedback(line, "#2563EB")
+            setFeedback(line, "#004E9F")
             return
         }
 
         if (line.startsWith("[DETECT] ")) {
             setActiveTask("detect", "攻击帧检测中")
-            setFeedback("告警：$line", "#DC2626")
+            setFeedback("告警：$line", "#BA1A1A")
             return
         }
 
@@ -849,7 +849,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (line.startsWith("[PORTAL] ") || line.startsWith("[WEBUI] ")) {
-            setFeedback(line, "#2563EB")
+            setFeedback(line, "#004E9F")
             return
         }
 
@@ -872,7 +872,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (line.startsWith("[!] ")) {
-            setFeedback(line.removePrefix("[!] "), "#DC2626")
+            setFeedback(line.removePrefix("[!] "), "#BA1A1A")
             return
         }
 

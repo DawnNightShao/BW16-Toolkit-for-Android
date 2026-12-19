@@ -34,22 +34,22 @@ class WifiApAdapter(
         holder.tvSsid.text = "[${item.index}] ${item.ssid}"
         holder.tvBand.text = item.band
         holder.tvBand.backgroundTintList = android.content.res.ColorStateList.valueOf(
-            if (item.band == "5G") Color.parseColor("#0284C7") else Color.parseColor("#EA580C")
+            if (item.band == "5G") Color.parseColor("#4F46E5") else Color.parseColor("#004E9F")
         )
         holder.tvRssi.text = "${item.rssi} dBm"
         holder.tvRssi.setTextColor(
             when {
                 item.rssi >= -60 -> Color.parseColor("#16A34A")
                 item.rssi >= -75 -> Color.parseColor("#D97706")
-                else -> Color.parseColor("#DC2626")
+                else -> Color.parseColor("#BA1A1A")
             }
         )
         holder.tvDetails.text = "CH ${item.channel}  |  ${item.security}  |  ${item.bssid}"
 
         holder.cardAp.setCardBackgroundColor(
-            Color.parseColor(if (isSelected) "#EFF6FF" else "#FFFFFF")
+            Color.parseColor(if (isSelected) "#ECF0FF" else "#FFFFFF")
         )
-        holder.cardAp.strokeColor = Color.parseColor(if (isSelected) "#3B82F6" else "#E5E7EB")
+        holder.cardAp.strokeColor = Color.parseColor(if (isSelected) "#004E9F" else "#E2E6EE")
         holder.cardAp.strokeWidth = if (isSelected) 4 else 2
 
         holder.itemView.setOnClickListener { onItemClick(item) }
