@@ -25,7 +25,7 @@ bw16/
 
 ## 预编译下载 (Releases)
 
-可直接前往 [Releases](https://github.com/DawnNightShao/bw16/releases) 下载 `v1.0.0` 预编译产物：
+可直接前往 [Releases](https://github.com/DawnNightShao/BW16-Toolkit-for-Android/releases) 下载 `v1.0.0` 预编译产物：
 - **`bw16_scanner_km0_km4_image2.bin`**：BW16 (RTL8720DN) 最新编译固件镜像
 - **`BW16-Scanner-v1.0.0.apk`**：Android 客户端安装包（支持 BLE / USB OTG 串口、目标点选、逻辑锁与 `.pcap` 导出）
 - **`web_tester.html`**：独立网页端控制台（Chrome / Edge 直接打开即可使用）
