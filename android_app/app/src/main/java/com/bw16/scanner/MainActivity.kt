@@ -25,9 +25,11 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
@@ -43,15 +45,21 @@ class MainActivity : AppCompatActivity() {
 
     private enum class ActiveTransport { NONE, BLE, USB }
 
-    // Header & Mode Switch
+    // Drawer & Header
+    private lateinit var drawerLayout: DrawerLayout
     private lateinit var rootLayout: LinearLayout
-    private lateinit var btnModeSimple: MaterialButton
-    private lateinit var btnModePro: MaterialButton
+    private lateinit var drawerPanel: LinearLayout
+    private lateinit var btnDrawerMenu: MaterialButton
+    private lateinit var tvHeaderTitle: TextView
     private lateinit var btnGuide: MaterialButton
 
-    private lateinit var layoutSimpleTabs: LinearLayout
-    private lateinit var btnSimpleTabScan: MaterialButton
-    private lateinit var btnSimpleTabTools: MaterialButton
+    private lateinit var drawerBtnSimple: MaterialButton
+    private lateinit var drawerBtnPro: MaterialButton
+    private lateinit var drawerBtnScanTab: MaterialButton
+    private lateinit var drawerBtnToolsTab: MaterialButton
+    private lateinit var drawerBtnGuide: MaterialButton
+    private lateinit var drawerTvConn: TextView
+
     private lateinit var layoutSimpleScanTop: LinearLayout
     private lateinit var layoutSimpleToolsScroll: ScrollView
 
@@ -60,7 +68,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutSummaryRow: LinearLayout
     private lateinit var rvAps: RecyclerView
 
-    // Status Box
+    // Shared Connection & Status Box
     private lateinit var tvStatus: TextView
     private lateinit var tvTaskStatus: TextView
     private lateinit var tvCmdFeedback: TextView
@@ -68,12 +76,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvLog: TextView
     private lateinit var tvToggleLog: TextView
     private lateinit var scrollLog: ScrollView
+    private lateinit var btnBle: MaterialButton
+    private lateinit var btnUsb: MaterialButton
+    private lateinit var btnDisconnect: MaterialButton
+    private lateinit var btnStop: MaterialButton
 
     // Simple Mode Views
-    private lateinit var sBtnBle: MaterialButton
-    private lateinit var sBtnUsb: MaterialButton
-    private lateinit var sBtnDisconnect: MaterialButton
-    private lateinit var sBtnStopAll: MaterialButton
     private lateinit var sBtnScan: MaterialButton
     private lateinit var sBtnDeepScan: MaterialButton
     private lateinit var sTvClearTargets: TextView
@@ -104,8 +112,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sBtnBleStop: MaterialButton
 
     // Pro Mode Views
-    private lateinit var btnDisconnect: MaterialButton
-    private lateinit var btnStop: MaterialButton
     private lateinit var btnScan: MaterialButton
     private lateinit var btnDeepScan: MaterialButton
     private lateinit var switchAuto: MaterialSwitch
@@ -140,7 +146,7 @@ class MainActivity : AppCompatActivity() {
     private var activeTaskLabel: String? = null
     private var hasHandshakeData = false
     private var isSimpleMode = true
-    private var simpleTabIndex = 0 // 0 = Scan/Connect, 1 = Tools
+    private var simpleTabIndex = 0 // 0 = Scan, 1 = Tools
 
     private var pcapCollecting = false
     private val pcapHexFrames = mutableListOf<String>()
@@ -203,31 +209,44 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSystemInsets() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = false
-        controller.isAppearanceLightNavigationBars = false
+        controller.isAppearanceLightStatusBars = true
+        controller.isAppearanceLightNavigationBars = true
 
         val basePad = (14 * resources.displayMetrics.density).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { v, insets ->
+        val drawerPad = (16 * resources.displayMetrics.density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(drawerLayout) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
+            rootLayout.setPadding(
                 basePad + bars.left,
                 basePad + bars.top,
                 basePad + bars.right,
                 basePad + bars.bottom
+            )
+            drawerPanel.setPadding(
+                drawerPad + bars.left,
+                drawerPad + bars.top,
+                drawerPad,
+                drawerPad + bars.bottom
             )
             insets
         }
     }
 
     private fun bindViews() {
+        drawerLayout = findViewById(R.id.drawerLayout)
         rootLayout = findViewById(R.id.rootLayout)
-        btnModeSimple = findViewById(R.id.btnModeSimple)
-        btnModePro = findViewById(R.id.btnModePro)
+        drawerPanel = findViewById(R.id.drawerPanel)
+        btnDrawerMenu = findViewById(R.id.btnDrawerMenu)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
         btnGuide = findViewById(R.id.btnGuide)
 
-        layoutSimpleTabs = findViewById(R.id.layoutSimpleTabs)
-        btnSimpleTabScan = findViewById(R.id.btnSimpleTabScan)
-        btnSimpleTabTools = findViewById(R.id.btnSimpleTabTools)
+        drawerBtnSimple = findViewById(R.id.drawerBtnSimple)
+        drawerBtnPro = findViewById(R.id.drawerBtnPro)
+        drawerBtnScanTab = findViewById(R.id.drawerBtnScanTab)
+        drawerBtnToolsTab = findViewById(R.id.drawerBtnToolsTab)
+        drawerBtnGuide = findViewById(R.id.drawerBtnGuide)
+        drawerTvConn = findViewById(R.id.drawerTvConn)
+
         layoutSimpleScanTop = findViewById(R.id.layoutSimpleScanTop)
         layoutSimpleToolsScroll = findViewById(R.id.layoutSimpleToolsScroll)
 
@@ -244,10 +263,11 @@ class MainActivity : AppCompatActivity() {
         tvToggleLog = findViewById(R.id.tvToggleLog)
         scrollLog = findViewById(R.id.scrollLog)
 
-        sBtnBle = findViewById(R.id.sBtnBle)
-        sBtnUsb = findViewById(R.id.sBtnUsb)
-        sBtnDisconnect = findViewById(R.id.sBtnDisconnect)
-        sBtnStopAll = findViewById(R.id.sBtnStopAll)
+        btnBle = findViewById(R.id.btnBle)
+        btnUsb = findViewById(R.id.btnUsb)
+        btnDisconnect = findViewById(R.id.btnDisconnect)
+        btnStop = findViewById(R.id.btnStop)
+
         sBtnScan = findViewById(R.id.sBtnScan)
         sBtnDeepScan = findViewById(R.id.sBtnDeepScan)
         sTvClearTargets = findViewById(R.id.sTvClearTargets)
@@ -277,8 +297,6 @@ class MainActivity : AppCompatActivity() {
         sBtnBleSpam = findViewById(R.id.sBtnBleSpam)
         sBtnBleStop = findViewById(R.id.sBtnBleStop)
 
-        btnDisconnect = findViewById(R.id.btnDisconnect)
-        btnStop = findViewById(R.id.btnStop)
         btnScan = findViewById(R.id.btnScan)
         btnDeepScan = findViewById(R.id.btnDeepScan)
         switchAuto = findViewById(R.id.switchAuto)
@@ -323,13 +341,14 @@ class MainActivity : AppCompatActivity() {
             onStatusChanged = { connected, msg ->
                 if (activeTransport == ActiveTransport.BLE || connected) {
                     tvStatus.text = "状态：$msg"
+                    drawerTvConn.text = "BW16-Kit：$msg"
                     if (!connected && activeTransport == ActiveTransport.BLE) {
                         activeTransport = ActiveTransport.NONE
                         setActiveTask(null, null)
                         hasHandshakeData = false
                     } else if (connected) {
                         activeTransport = ActiveTransport.BLE
-                        setFeedback("已连接 BLE！请点击「快速扫 Wi-Fi」", "#66BB6A")
+                        setFeedback("已连接 BLE（简单/专业模式共用此连接）", "#16A34A")
                     }
                     updateUiLocks()
                 }
@@ -342,13 +361,14 @@ class MainActivity : AppCompatActivity() {
             onStatusChanged = { connected, msg ->
                 if (activeTransport == ActiveTransport.USB || connected) {
                     tvStatus.text = "状态：$msg"
+                    drawerTvConn.text = "BW16-Kit：$msg"
                     if (!connected && activeTransport == ActiveTransport.USB) {
                         activeTransport = ActiveTransport.NONE
                         setActiveTask(null, null)
                         hasHandshakeData = false
                     } else if (connected) {
                         activeTransport = ActiveTransport.USB
-                        setFeedback("已连接 USB 串口！请点击「快速扫 Wi-Fi」", "#66BB6A")
+                        setFeedback("已连接 USB 串口（简单/专业模式共用此连接）", "#16A34A")
                     }
                     updateUiLocks()
                 }
@@ -359,18 +379,44 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        btnModeSimple.setOnClickListener { isSimpleMode = true; applyModeVisibility() }
-        btnModePro.setOnClickListener { isSimpleMode = false; applyModeVisibility() }
+        btnDrawerMenu.setOnClickListener { drawerLayout.openDrawer(GravityCompat.START) }
         btnGuide.setOnClickListener { showGuideDialog() }
 
-        btnSimpleTabScan.setOnClickListener { simpleTabIndex = 0; applyModeVisibility() }
-        btnSimpleTabTools.setOnClickListener { simpleTabIndex = 1; applyModeVisibility() }
+        drawerBtnSimple.setOnClickListener {
+            isSimpleMode = true
+            applyModeVisibility()
+            drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        drawerBtnPro.setOnClickListener {
+            isSimpleMode = false
+            applyModeVisibility()
+            drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        drawerBtnScanTab.setOnClickListener {
+            isSimpleMode = true
+            simpleTabIndex = 0
+            applyModeVisibility()
+            drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        drawerBtnToolsTab.setOnClickListener {
+            isSimpleMode = true
+            simpleTabIndex = 1
+            applyModeVisibility()
+            drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        drawerBtnGuide.setOnClickListener {
+            drawerLayout.closeDrawer(GravityCompat.START)
+            showGuideDialog()
+        }
+
+        // Shared Connection Bar
+        btnBle.setOnClickListener { ensureBlePermissionsAndPickDevice() }
+        btnUsb.setOnClickListener { connectUsb() }
+        btnDisconnect.setOnClickListener { disconnectAll() }
+        btnStop.setOnClickListener { sendCmd("stop") }
 
         // Simple Mode Controls
-        sBtnBle.setOnClickListener { ensureBlePermissionsAndPickDevice() }
-        sBtnUsb.setOnClickListener { connectUsb() }
-        sBtnDisconnect.setOnClickListener { disconnectAll() }
-        sBtnStopAll.setOnClickListener { sendCmd("stop") }
+
         sBtnScan.setOnClickListener { sendCmd("scan") }
         sBtnDeepScan.setOnClickListener { sendCmd("deepscan") }
         sTvClearTargets.setOnClickListener { clearTargets() }
@@ -392,10 +438,6 @@ class MainActivity : AppCompatActivity() {
         sBtnBleStop.setOnClickListener { sendCmd("ble stop") }
 
         // Pro Mode Controls
-        findViewById<MaterialButton>(R.id.btnBle).setOnClickListener { ensureBlePermissionsAndPickDevice() }
-        findViewById<MaterialButton>(R.id.btnUsb).setOnClickListener { connectUsb() }
-        btnDisconnect.setOnClickListener { disconnectAll() }
-        btnStop.setOnClickListener { sendCmd("stop") }
         btnScan.setOnClickListener { sendCmd("scan") }
         btnDeepScan.setOnClickListener { sendCmd("deepscan") }
         switchAuto.setOnCheckedChangeListener { _, isChecked ->
@@ -446,24 +488,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyModeVisibility() {
-        btnModeSimple.setBackgroundColor(Color.parseColor(if (isSimpleMode) "#3B82F6" else "#1E293B"))
-        btnModePro.setBackgroundColor(Color.parseColor(if (!isSimpleMode) "#3B82F6" else "#1E293B"))
+        val showScan = (simpleTabIndex == 0)
+        tvHeaderTitle.text = when {
+            !isSimpleMode -> "BW16 · 专业模式"
+            showScan -> "BW16 · 扫描选热点"
+            else -> "BW16 · 无线工具箱"
+        }
+
+        drawerBtnSimple.setBackgroundColor(Color.parseColor(if (isSimpleMode) "#EBECEF" else "#FFFFFF"))
+        drawerBtnSimple.setTextColor(Color.parseColor(if (isSimpleMode) "#111827" else "#4B5563"))
+        drawerBtnPro.setBackgroundColor(Color.parseColor(if (!isSimpleMode) "#EBECEF" else "#FFFFFF"))
+        drawerBtnPro.setTextColor(Color.parseColor(if (!isSimpleMode) "#111827" else "#4B5563"))
+
+        drawerBtnScanTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && showScan) "#EBECEF" else "#FFFFFF"))
+        drawerBtnScanTab.setTextColor(Color.parseColor(if (isSimpleMode && showScan) "#111827" else "#4B5563"))
+        drawerBtnToolsTab.setBackgroundColor(Color.parseColor(if (isSimpleMode && !showScan) "#EBECEF" else "#FFFFFF"))
+        drawerBtnToolsTab.setTextColor(Color.parseColor(if (isSimpleMode && !showScan) "#111827" else "#4B5563"))
 
         if (isSimpleMode) {
-            layoutSimpleTabs.visibility = View.VISIBLE
             layoutProTop.visibility = View.GONE
             layoutProBottom.visibility = View.GONE
 
-            val showScan = (simpleTabIndex == 0)
             layoutSimpleScanTop.visibility = if (showScan) View.VISIBLE else View.GONE
             layoutSummaryRow.visibility = if (showScan) View.VISIBLE else View.GONE
             rvAps.visibility = if (showScan) View.VISIBLE else View.GONE
             layoutSimpleToolsScroll.visibility = if (showScan) View.GONE else View.VISIBLE
-
-            btnSimpleTabScan.setBackgroundColor(Color.parseColor(if (showScan) "#2563EB" else "#1E293B"))
-            btnSimpleTabTools.setBackgroundColor(Color.parseColor(if (!showScan) "#2563EB" else "#1E293B"))
         } else {
-            layoutSimpleTabs.visibility = View.GONE
             layoutSimpleScanTop.visibility = View.GONE
             layoutSimpleToolsScroll.visibility = View.GONE
             layoutProTop.visibility = View.VISIBLE
@@ -480,7 +530,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun connectUsb() {
-        if (bleManager.isConnected) bleManager.disconnect()
+        if (activeTransport != ActiveTransport.NONE) return
         activeTransport = ActiveTransport.USB
         usbManager.connect()
     }
@@ -506,7 +556,8 @@ class MainActivity : AppCompatActivity() {
         )
         cardMap.forEach { (key, card) ->
             val running = (taskKey == key)
-            card.strokeColor = Color.parseColor(if (running) "#22C55E" else "#334155")
+            card.setCardBackgroundColor(Color.parseColor(if (running) "#F0FDF4" else "#FFFFFF"))
+            card.strokeColor = Color.parseColor(if (running) "#16A34A" else "#E5E7EB")
             card.strokeWidth = if (running) 4 else 2
         }
 
@@ -522,8 +573,13 @@ class MainActivity : AppCompatActivity() {
         val hasTarget = isConn && selectedIndices.isNotEmpty()
         val isRunning = isConn && activeTaskKey != null
 
+        // Shared Connection Bar Locks (prevent re-connecting when already connected)
+        btnBle.isEnabled = !isConn
+        btnUsb.isEnabled = !isConn
+        btnDisconnect.isEnabled = isConn
+        btnStop.isEnabled = isRunning
+
         // Simple Mode Locks
-        sBtnDisconnect.isEnabled = isConn
         sBtnScan.isEnabled = isConn
         sBtnDeepScan.isEnabled = isConn
         sBtnDetect.isEnabled = isConn
@@ -534,7 +590,6 @@ class MainActivity : AppCompatActivity() {
         sBtnCapture.isEnabled = hasTarget
         sBtnDeauth.isEnabled = hasTarget
         sBtnCapDump.isEnabled = isConn && hasHandshakeData
-        sBtnStopAll.isEnabled = isRunning
 
         sBtnDetectStop.isEnabled = isConn && activeTaskKey == "detect"
         sBtnMonitorStop.isEnabled = isConn && activeTaskKey == "monitor"
@@ -545,7 +600,6 @@ class MainActivity : AppCompatActivity() {
         sBtnBleStop.isEnabled = isConn && activeTaskKey == "ble"
 
         // Pro Mode Locks
-        btnDisconnect.isEnabled = isConn
         btnScan.isEnabled = isConn
         btnDeepScan.isEnabled = isConn
         switchAuto.isEnabled = isConn
@@ -566,22 +620,19 @@ class MainActivity : AppCompatActivity() {
         btnBbh.isEnabled = hasTarget
         btnDos.isEnabled = hasTarget
         btnBeaconClone.isEnabled = hasTarget
-
-        btnStop.isEnabled = isRunning
         btnCapDump.isEnabled = isConn && hasHandshakeData
 
         val taskStr = activeTaskLabel ?: "空闲 (IDLE)"
         tvTaskStatus.text = "任务：$taskStr  |  已选目标：${selectedIndices.size} 个"
     }
 
-    private fun setFeedback(msg: String, colorHex: String = "#93C5FD") {
+    private fun setFeedback(msg: String, colorHex: String = "#2563EB") {
         tvCmdFeedback.text = msg
         tvCmdFeedback.setTextColor(Color.parseColor(colorHex))
     }
 
     private fun ensureBlePermissionsAndPickDevice() {
-        // Android 12+ uses BLUETOOTH_SCAN (neverForLocation) + BLUETOOTH_CONNECT without location permission.
-        // Android <= 11 requires ACCESS_FINE_LOCATION for BLE scan results.
+        if (activeTransport != ActiveTransport.NONE) return
         val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
@@ -655,7 +706,6 @@ class MainActivity : AppCompatActivity() {
             .setAdapter(listAdapter) { d, which ->
                 if (which in orderedDevices.indices) {
                     val picked = orderedDevices[which]
-                    if (usbManager.isConnected) usbManager.disconnect()
                     activeTransport = ActiveTransport.BLE
                     bleManager.connectToDevice(picked.device, picked.name)
                     d.dismiss()
@@ -682,12 +732,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun showGuideDialog() {
         val guideText = """
-            【简单模式操作流程】
-            1. 「1. 连接与选热点」页：点击「扫蓝牙连接」，从列表中选择 ★ [BW16] BW16-WiFi-Scan（或用 USB OTG 线连接）。
-            2. 点击「快速扫 Wi-Fi」或「深度扫描」，点击列表卡片选中目标路由器（可多选，再点一次取消）。
-            3. 切换到「2. 无线工具箱」页，上下滑动选择功能卡片开启；每张卡片都有独立「停止」按钮，顶部「停止任务」可随时中止。
+            【简单向导操作流程】
+            1. 顶部连接：点击「连接蓝牙」选择 BW16-WiFi-Scan（或插上 USB OTG 点「USB 串口」）。连接后简单模式与专业模式共用同一条连接，切换模式无需重连！
+            2. 扫描选热点：点击「快速扫 Wi-Fi」或「深度扫描」，点击列表卡片选中目标路由器（再点一次取消）。
+            3. 无线工具箱：点击顶部「2. 无线工具箱」或左上角 ☰ 侧栏切换，每张卡片自带独立「停止」按钮。
 
-            【专业模式与常用指令】
+            【专业模式常用指令】
             • scan / deepscan：快速扫描 / 逐信道深度扫描
             • monitor all / detect all：信道拥堵监视 / 断网帧检测
             • capture start / capture dump：抓取握手包 / 导出 .pcap
@@ -710,7 +760,8 @@ class MainActivity : AppCompatActivity() {
         hasHandshakeData = false
         setActiveTask(null, null)
         tvStatus.text = "状态：未连接"
-        setFeedback("已断开连接", "#94A3B8")
+        drawerTvConn.text = "BW16-Kit：未连接"
+        setFeedback("已断开连接", "#6B7280")
     }
 
     private fun sendSelectedThen(cmd: String) {
@@ -732,7 +783,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "请先连接蓝牙 BLE 或 USB 串口", Toast.LENGTH_SHORT).show()
         } else {
             appendLog("> $cmd")
-            setFeedback("已发送：$cmd ...", "#93C5FD")
+            setFeedback("已发送：$cmd ...", "#2563EB")
         }
     }
 
@@ -743,7 +794,7 @@ class MainActivity : AppCompatActivity() {
             pendingScanBuffer.clear()
             setActiveTask("scan", "扫描中")
             tvSummary.text = "正在扫描 2.4G / 5G 热点..."
-            setFeedback("正在扫描周边 2.4G / 5G 热点...", "#66BB6A")
+            setFeedback("正在扫描周边 2.4G / 5G 热点...", "#16A34A")
             return
         }
 
@@ -759,19 +810,19 @@ class MainActivity : AppCompatActivity() {
             selectedIndices.clear()
             setActiveTask(null, null)
             applyFilter()
-            setFeedback("扫描完成：$line", "#66BB6A")
+            setFeedback("扫描完成：$line", "#16A34A")
             return
         }
 
         if (line.startsWith("[MON] ")) {
             setActiveTask("monitor", "信道监视中")
-            setFeedback(line, "#93C5FD")
+            setFeedback(line, "#2563EB")
             return
         }
 
         if (line.startsWith("[DETECT] ")) {
             setActiveTask("detect", "攻击帧检测中")
-            setFeedback("告警：$line", "#EF5350")
+            setFeedback("告警：$line", "#DC2626")
             return
         }
 
@@ -781,7 +832,7 @@ class MainActivity : AppCompatActivity() {
             val ssid = Regex("SSID=([^\\s]+)").find(line)?.groupValues?.get(1) ?: ""
             sTvBeaconLive.visibility = View.VISIBLE
             sTvBeaconLive.text = "当前：$ssid (CH $ch)"
-            setFeedback("假热点广播中：$ssid (CH $ch)", "#66BB6A")
+            setFeedback("假热点广播中：$ssid (CH $ch)", "#16A34A")
             return
         }
 
@@ -792,13 +843,13 @@ class MainActivity : AppCompatActivity() {
             val m3 = line.contains("M3=1")
             val m4 = line.contains("M4=1")
             hasHandshakeData = m1 || m2 || m3 || m4
-            setFeedback(if (m1 && m2) "已捕获 M1+M2！可点击导出 .pcap" else line, "#66BB6A")
+            setFeedback(if (m1 && m2) "已捕获 M1+M2！可点击导出 .pcap" else line, "#16A34A")
             updateUiLocks()
             return
         }
 
         if (line.startsWith("[PORTAL] ") || line.startsWith("[WEBUI] ")) {
-            setFeedback(line, "#93C5FD")
+            setFeedback(line, "#2563EB")
             return
         }
 
@@ -821,13 +872,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (line.startsWith("[!] ")) {
-            setFeedback(line.removePrefix("[!] "), "#EF5350")
+            setFeedback(line.removePrefix("[!] "), "#DC2626")
             return
         }
 
         if (line.startsWith("[*] ")) {
             val msg = line.removePrefix("[*] ")
-            setFeedback(msg, "#66BB6A")
+            setFeedback(msg, "#16A34A")
             when {
                 msg.contains("Stopped mode") || msg.contains("Already IDLE") ||
                 msg.contains("Web server stopped") || msg.contains("BLE UART advertisement restored") -> {
@@ -884,7 +935,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             Toast.makeText(this, "已导出 PCAP: ${outFile.absolutePath}", Toast.LENGTH_LONG).show()
-            setFeedback("已保存 PCAP：${outFile.name}", "#66BB6A")
+            setFeedback("已保存 PCAP：${outFile.name}", "#16A34A")
         } catch (e: Exception) {
             Toast.makeText(this, "导出失败: ${e.message}", Toast.LENGTH_SHORT).show()
         }

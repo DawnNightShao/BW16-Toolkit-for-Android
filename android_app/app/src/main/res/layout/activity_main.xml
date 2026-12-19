@@ -1,82 +1,262 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rootLayout"
+    android:id="@+id/drawerLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="14dp"
-    android:background="#0F172A">
+    android:background="#F5F6F8">
 
-    <!-- Header: Title + Mode Switch + Guide -->
+    <!-- ==================== MAIN CONTENT ==================== -->
     <LinearLayout
+        android:id="@+id/rootLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:background="#F5F6F8">
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="BW16 无线控制台"
-            android:textColor="#F8FAFC"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnModeSimple"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="12dp"
-            android:text="简单"
-            android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnModePro"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="12dp"
-            android:text="专业"
-            android:textSize="12sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuide"
-            style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minWidth="0dp"
-            android:paddingHorizontal="12dp"
-            android:text="教程"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Global Live Status Card -->
-    <com.google.android.material.card.MaterialCardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        app:cardBackgroundColor="#1E293B"
-        app:cardCornerRadius="12dp"
-        app:strokeColor="#334155"
-        app:strokeWidth="1dp">
-
+        <!-- Header: Hamburger Menu + Single-Line Title + Guide -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDrawerMenu"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="☰"
+                android:textSize="17sp"
+                app:cornerRadius="10dp" />
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="10dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="BW16 · 简单模式"
+                android:textColor="#111827"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGuide"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="12dp"
+                android:text="教程"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+
+        <!-- Global Live Status Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="14dp"
+            app:strokeColor="#E5E7EB"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="状态：未连接"
+                        android:textColor="#6B7280"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStop"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="8dp"
+                        android:backgroundTint="#EF4444"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="12dp"
+                        android:text="停止任务"
+                        android:textColor="#FFFFFF"
+                        android:textSize="11sp"
+                        app:cornerRadius="999dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvTaskStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="任务：空闲 (IDLE)  |  已选目标：0 个"
+                    android:textColor="#111827"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCmdFeedback"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="请点击下方「连接蓝牙」或「USB 串口」"
+                    android:textColor="#2563EB"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ONE Shared Connection Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBle"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="连接蓝牙"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUsb"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="USB 串口"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDisconnect"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="断开"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+        </LinearLayout>
+
+        <!-- ==================== SIMPLE MODE: TAB 1 SCAN BAR ==================== -->
+        <LinearLayout
+            android:id="@+id/layoutSimpleScanTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="visible">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sBtnScan"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="快速扫描"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sBtnDeepScan"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:ellipsize="end"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="8dp"
+                android:text="深度扫描"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
+
+            <TextView
+                android:id="@+id/sTvClearTargets"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="6dp"
+                android:text="清空目标"
+                android:textColor="#6B7280"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- ==================== PRO MODE TOP ==================== -->
+        <LinearLayout
+            android:id="@+id/layoutProTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -84,551 +264,448 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvStatus"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="状态：未连接"
-                    android:textColor="#94A3B8"
-                    android:textSize="12sp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/sBtnStopAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:backgroundTint="#DC2626"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:paddingHorizontal="10dp"
-                    android:text="停止任务"
-                    android:textSize="11sp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnScan" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="8dp" android:text="快速扫描" android:textSize="12sp" app:cornerRadius="10dp" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnDeepScan" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="8dp" android:text="深度扫描" android:textSize="12sp" app:cornerRadius="10dp" />
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchAuto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="自动" android:textColor="#374151" android:textSize="12sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvTaskStatus"
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnMonitor" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="信道监视" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnDetect" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="攻击检测" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnDetectSummary" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="检测汇总" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnCapture" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="握手抓包" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnCapDump" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="导出PCAP" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnDeauth" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="Deauth" android:textColor="#FFFFFF" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnDisassoc" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="Disassoc" android:textColor="#FFFFFF" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnInterfere" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="信道干扰" android:textColor="#FFFFFF" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBbh" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="广播黑洞" android:textColor="#FFFFFF" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnDos" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="AP洪水" android:textColor="#FFFFFF" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBeaconRand" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="随机信标" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBeaconClone" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="克隆信标" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnPortal" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="Portal门户" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnWebui" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="WebUI" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBleSpam" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_marginEnd="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="BLE广播" android:textSize="12sp" app:cornerRadius="10dp" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnBleRestore" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="36dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="12dp" android:text="恢复BLE" android:textSize="12sp" app:cornerRadius="10dp" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="任务：空闲 (IDLE)  |  已选目标：0 个"
-                android:textColor="#F1F5F9"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvCmdFeedback"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="第 1 步：请点击「扫蓝牙连接」或「USB 串口」"
-                android:textColor="#93C5FD"
-                android:textSize="12sp" />
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupBand"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:singleSelection="true"
+                    app:selectionRequired="true">
+
+                    <com.google.android.material.chip.Chip android:id="@+id/chipAll" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="全部" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip24g" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2.4G" />
+                    <com.google.android.material.chip.Chip android:id="@+id/chip5g" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5G" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:id="@+id/tvClearTargets"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:padding="6dp"
+                    android:text="清空选择"
+                    android:textColor="#6B7280"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <!-- ==================== SIMPLE MODE SUB-TABS ==================== -->
-    <LinearLayout
-        android:id="@+id/layoutSimpleTabs"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal"
-        android:visibility="visible">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSimpleTabScan"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="1. 连接与选热点"
-            android:textSize="13sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSimpleTabTools"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="2. 无线工具箱"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- ==================== SIMPLE MODE: TAB 1 TOP ==================== -->
-    <LinearLayout
-        android:id="@+id/layoutSimpleScanTop"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:visibility="visible">
-
+        <!-- Summary + Toggle Log -->
         <LinearLayout
+            android:id="@+id/layoutSummaryRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sBtnBle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1.3"
-                android:layout_marginEnd="6dp"
-                android:text="连接蓝牙"
-                android:textSize="13sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sBtnUsb"
-                style="@style/Widget.Material3.Button.TonalButton"
+            <TextView
+                android:id="@+id/tvSummary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="USB 串口"
-                android:textSize="13sp" />
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="等待扫描...（点击卡片可勾选目标）"
+                android:textColor="#6B7280"
+                android:textSize="12sp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sBtnDisconnect"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+            <TextView
+                android:id="@+id/tvToggleLog"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="断开"
-                android:textSize="13sp" />
+                android:maxLines="1"
+                android:padding="4dp"
+                android:text="显示日志"
+                android:textColor="#2563EB"
+                android:textSize="12sp" />
         </LinearLayout>
 
+        <!-- Shared AP List -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvAps"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="6dp" />
+
+        <!-- ==================== SIMPLE MODE: TAB 2 VERTICAL TOOLBOX ==================== -->
+        <ScrollView
+            android:id="@+id/layoutSimpleToolsScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="8dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Card 1: Detect -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardDetect" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#6366F1" android:gravity="center" android:text="🛡️" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="检测是否有人断我网" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="监听周围异常强制断网帧（Deauth），实时告警" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDetect" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开启检测" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDetectStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 2: Monitor -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardMonitor" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#3B82F6" android:gravity="center" android:text="📊" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="查看哪个 Wi-Fi 信道最空闲" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="统计 2.4G/5G 各信道实时包量，避开拥堵信道" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnMonitor" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开始分析" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnMonitorStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 3: Capture -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardCapture" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#EC4899" android:gravity="center" android:text="📦" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="抓取 Wi-Fi 握手包" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="需先在「1. 扫描选热点」选中 1 个目标，抓齐可导出 .pcap" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCapture" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:text="开始抓包" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCapDump" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="14dp" android:text="导出" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCaptureStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="6dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="14dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 4: Deauth -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardDeauth" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#8B5CF6" android:gravity="center" android:text="🔓" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="路由器抗断网测试" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="需先选中目标（WPA3 免疫；仅限测试自家设备）" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDeauth" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:backgroundTint="#EF4444" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开始测试" android:textColor="#FFFFFF" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDeauthStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 5: Portal -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardPortal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#14B8A6" android:gravity="center" android:text="🌐" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="认证门户测试 (Portal)" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="开启开放测试热点与认证弹窗页面，实时显示提交结果" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnPortal" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开启认证页" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnPortalStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 6: Random Beacon -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardBeacon" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#F97316" android:gravity="center" android:text="📶" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="模拟随机假热点" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:id="@+id/sTvBeaconDesc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="广播随机 TestNet_XXXX 测试热点，用于扫描压测" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <TextView android:id="@+id/sTvBeaconLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="#EFF6FF" android:fontFamily="monospace" android:padding="6dp" android:textColor="#2563EB" android:textSize="12sp" android:visibility="gone" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBeacon" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开启假热点" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBeaconStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="停止" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Card 7: BLE -->
+                <com.google.android.material.card.MaterialCardView android:id="@+id/cardBle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardBackgroundColor="#FFFFFF" app:cardCornerRadius="14dp" app:strokeColor="#E5E7EB" app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <TextView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_icon_tile" android:backgroundTint="#64748B" android:gravity="center" android:text="🔵" android:textSize="18sp" />
+                            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:text="蓝牙广播测试 (BLE)" android:textColor="#111827" android:textSize="15sp" android:textStyle="bold" />
+                                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="广播蓝牙测试载荷；点击「恢复」切回正常蓝牙控制" android:textColor="#6B7280" android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBleSpam" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:text="开始测试" android:textSize="13sp" app:cornerRadius="10dp" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBleStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_marginStart="8dp" android:insetTop="0dp" android:insetBottom="0dp" android:maxLines="1" android:minWidth="0dp" android:paddingHorizontal="16dp" android:text="恢复" android:textSize="13sp" app:cornerRadius="10dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ==================== PRO MODE BOTTOM ==================== -->
         <LinearLayout
+            android:id="@+id/layoutProBottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/sBtnScan"
+            <EditText
+                android:id="@+id/etCmd"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:text="快速扫 Wi-Fi"
-                android:textSize="13sp" />
+                android:background="#FFFFFF"
+                android:hint="输入自定义指令（如 info / portal passwords）"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:textColor="#111827"
+                android:textColorHint="#9CA3AF"
+                android:textSize="12sp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/sBtnDeepScan"
+                android:id="@+id/btnSendCmd"
                 style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="8dp"
-                android:text="深度扫描"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/sTvClearTargets"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="清空目标"
-                android:textColor="#94A3B8"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- ==================== PRO MODE TOP ==================== -->
-    <LinearLayout
-        android:id="@+id/layoutProTop"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnBle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:text="蓝牙 BLE"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnUsb"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:text="USB 串口"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDisconnect"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
-                android:text="断开"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnStop"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:backgroundTint="#DC2626"
-                android:text="停止"
-                android:textSize="12sp" />
+                android:layout_height="40dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:maxLines="1"
+                android:minWidth="0dp"
+                android:paddingHorizontal="14dp"
+                android:text="发送"
+                android:textSize="12sp"
+                app:cornerRadius="10dp" />
         </LinearLayout>
 
-        <LinearLayout
+        <ScrollView
+            android:id="@+id/scrollLog"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnScan"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="快速扫描"
-                android:textSize="12sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeepScan"
-                style="@style/Widget.Material3.Button.TonalButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="深度扫描"
-                android:textSize="12sp" />
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchAuto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="自动"
-                android:textColor="#E2E8F0" />
-        </LinearLayout>
-
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:scrollbars="none">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnMonitor" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="信道监视" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnDetect" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="攻击检测" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnDetectSummary" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="检测汇总" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnCapture" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="握手抓包" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnCapDump" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="导出PCAP" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnDeauth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:backgroundTint="#DC2626" android:text="Deauth" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnDisassoc" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:backgroundTint="#DC2626" android:text="Disassoc" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnInterfere" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:backgroundTint="#DC2626" android:text="信道干扰" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnBbh" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:backgroundTint="#DC2626" android:text="广播黑洞" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnDos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:backgroundTint="#DC2626" android:text="AP洪水" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnBeaconRand" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="随机信标" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnBeaconClone" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="克隆信标" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnPortal" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="Portal门户" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnWebui" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="WebUI" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnBleSpam" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:text="BLE广播" android:textSize="12sp" />
-                <com.google.android.material.button.MaterialButton android:id="@+id/btnBleRestore" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="恢复BLE" android:textSize="12sp" />
-            </LinearLayout>
-        </HorizontalScrollView>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chipGroupBand"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:singleSelection="true"
-                app:selectionRequired="true">
-
-                <com.google.android.material.chip.Chip android:id="@+id/chipAll" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="全部" />
-                <com.google.android.material.chip.Chip android:id="@+id/chip24g" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="2.4G" />
-                <com.google.android.material.chip.Chip android:id="@+id/chip5g" style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5G" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView
-                android:id="@+id/tvClearTargets"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="清空选择"
-                android:textColor="#94A3B8"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- Summary + Toggle Log -->
-    <LinearLayout
-        android:id="@+id/layoutSummaryRow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tvSummary"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="等待扫描...（点击卡片可勾选目标）"
-            android:textColor="#94A3B8"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/tvToggleLog"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="4dp"
-            android:text="显示日志"
-            android:textColor="#60A5FA"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <!-- Shared AP List (Full-height when in Scan view) -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvAps"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="6dp" />
-
-    <!-- ==================== SIMPLE MODE: TAB 2 VERTICAL TOOLBOX ==================== -->
-    <ScrollView
-        android:id="@+id/layoutSimpleToolsScroll"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="8dp"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <!-- Card 1: Detect -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDetect"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🛡️ 检测是否有人断我网" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="监听周围异常的强制断网指令（Deauth），实时告警。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDetect" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开启检测" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDetectStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 2: Monitor -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardMonitor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="📊 查看哪个 Wi-Fi 信道最空闲" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="统计 2.4G/5G 各信道实时包量，帮你避开拥堵信道。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnMonitor" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开始分析" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnMonitorStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 3: Capture -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardCapture"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="📦 抓取 Wi-Fi 握手包" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="需先在「1. 连接与选热点」选中 1 个目标，抓齐 M1+M2 可导出 .pcap。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCapture" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开始抓包" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCapDump" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="导出" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnCaptureStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 4: Deauth -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDeauth"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🔓 路由器抗断网测试" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="需先选中目标（WPA3 网络免疫；仅限测试自家设备）。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDeauth" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:backgroundTint="#DC2626" android:text="开始测试" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnDeauthStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 5: Portal -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPortal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🌐 认证门户测试 (Portal)" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="开启开放测试热点与认证弹窗页面，实时显示提交结果。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnPortal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开启认证页" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnPortalStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 6: Random Beacon -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardBeacon"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="📶 模拟随机假热点" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/sTvBeaconDesc" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="广播随机 TestNet_XXXX 测试热点，用于扫描压测。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <TextView android:id="@+id/sTvBeaconLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="monospace" android:textColor="#60A5FA" android:textSize="12sp" android:visibility="gone" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBeacon" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开启假热点" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBeaconStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="停止" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Card 7: BLE -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardBle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="#1E293B"
-                app:cardCornerRadius="12dp"
-                app:strokeColor="#334155"
-                app:strokeWidth="1dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🔵 蓝牙广播测试 (BLE)" android:textColor="#F8FAFC" android:textSize="15sp" android:textStyle="bold" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="广播蓝牙测试载荷；点击「恢复」可切回正常蓝牙控制。" android:textColor="#94A3B8" android:textSize="12sp" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBleSpam" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="开始测试" android:textSize="13sp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/sBtnBleStop" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="恢复" android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-    </ScrollView>
-
-    <!-- ==================== PRO MODE BOTTOM ==================== -->
-    <LinearLayout
-        android:id="@+id/layoutProBottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:visibility="gone">
-
-        <EditText
-            android:id="@+id/etCmd"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="#1E293B"
-            android:hint="输入自定义指令（如 info / portal passwords）"
-            android:inputType="text"
+            android:layout_height="120dp"
+            android:layout_marginTop="6dp"
+            android:background="#FFFFFF"
             android:padding="8dp"
-            android:textColor="#F1F5F9"
-            android:textColorHint="#64748B"
-            android:textSize="12sp" />
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="#1E293B"
+                android:textSize="11sp" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ==================== COLLAPSIBLE LEFT SIDEBAR DRAWER ==================== -->
+    <LinearLayout
+        android:id="@+id/drawerPanel"
+        android:layout_width="250dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_icon_tile"
+                android:backgroundTint="#3B82F6"
+                android:gravity="center"
+                android:text="📡"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:maxLines="1"
+                android:text="BW16 Toolkit"
+                android:textColor="#111827"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="工作模式"
+            android:textColor="#9CA3AF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSendCmd"
+            android:id="@+id/drawerBtnSimple"
             style="@style/Widget.Material3.Button.TonalButton"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:text="✨ 简单向导模式"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/drawerBtnPro"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:text="⚙️ 专业控制台"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
+
+        <TextView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="发送"
+            android:layout_marginTop="16dp"
+            android:text="快捷跳转"
+            android:textColor="#9CA3AF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/drawerBtnScanTab"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:text="📶 扫描与选热点"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/drawerBtnToolsTab"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:text="🧰 无线工具箱"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/drawerBtnGuide"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="6dp"
+            android:gravity="start|center_vertical"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:text="📖 使用教程"
+            android:textSize="13sp"
+            app:cornerRadius="10dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/drawerTvConn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#F3F4F6"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:padding="10dp"
+            android:text="BW16-Kit：未连接"
+            android:textColor="#4B5563"
             android:textSize="12sp" />
     </LinearLayout>
 
-    <ScrollView
-        android:id="@+id/scrollLog"
-        android:layout_width="match_parent"
-        android:layout_height="120dp"
-        android:layout_marginTop="6dp"
-        android:background="#020617"
-        android:padding="8dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tvLog"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textColor="#86EFAC"
-            android:textSize="11sp" />
-    </ScrollView>
-
-</LinearLayout>
+</androidx.drawerlayout.widget.DrawerLayout>

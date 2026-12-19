@@ -5,9 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    app:cardBackgroundColor="#1E1E1E"
-    app:cardCornerRadius="10dp"
-    app:strokeColor="#2C2C2C"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="14dp"
+    app:strokeColor="#E5E7EB"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -26,9 +26,10 @@
                 android:id="@+id/tvBand"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#1565C0"
-                android:paddingHorizontal="6dp"
+                android:background="@drawable/bg_band_badge"
+                android:paddingHorizontal="7dp"
                 android:paddingVertical="2dp"
+                android:maxLines="1"
                 android:text="5G"
                 android:textColor="#FFFFFF"
                 android:textSize="11sp"
@@ -43,7 +44,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="Xiaomi_5316_5G"
-                android:textColor="#FFFFFF"
+                android:textColor="#111827"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -61,10 +62,12 @@
             android:id="@+id/tvDetails"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="5dp"
+            android:ellipsize="end"
             android:fontFamily="monospace"
+            android:maxLines="1"
             android:text="CH 149  |  WPA2-AES  |  44:F7:70:F1:4C:5B"
-            android:textColor="#B0BEC5"
+            android:textColor="#6B7280"
             android:textSize="12sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

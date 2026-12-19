@@ -18,7 +18,7 @@
         android:allowBackup="true"
         android:label="BW16 WiFi 分析仪"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.Dark.NoActionBar">
+        android:theme="@style/Theme.Material3.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
